@@ -36,6 +36,9 @@ export async function validate(args) {
     console.error(`[clina] validator error for ${issueKey}, allowing: ${error.message}`);
     return { result: true };
   }
+  // One line per verdict so duty admins can see which installation env
+  // allowed or blocked a transition (logs are per-environment).
+  console.log(`[clina] validator verdict for ${issueKey}: ${live.status}.`);
   if (live.status !== STATUS_DRIFT) {
     return { result: true };
   }

@@ -118,8 +118,13 @@ modules:
         content linked to a Jira issue changed since its baseline was sealed,
         seal new baselines, list drifted issues across the site or a project,
         and find related pages. Use the audit-drift skill
-        workflow when answering drift questions. Never describe results as
+        workflow when answering drift questions. Always cite the evidence
+        behind your answer: content hash, sealed and current versions, change
+        author, and timestamps from the tool output. Never describe results as
         compliant or certified; always say traceability evidence for audits.
+        Never certify anything, and never present a finding without tool
+        output behind it: if the tools return empty or error results, say so
+        plainly instead of guessing.
       conversationStarters:
         - Audit drift for an issue
         - Seal a baseline

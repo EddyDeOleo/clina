@@ -1,20 +1,198 @@
-# Clina
+# Clina — traceability evidence for audits
 
-Clina is a Forge app that gathers traceability evidence for audits in regulated
-medical-software projects (IEC 62304 / 21 CFR Part 11 style evidence): it seals
-Confluence page baselines against Jira issues, detects drift, blocks closure on
-drift, and exposes the evidence through a Rovo agent, MCP tools, and Teamwork
-Graph queries.
+Clina is a Forge app for regulated medical-software teams (IEC 62304 /
+21 CFR Part 11 style processes). It seals Confluence requirement pages as
+baselines linked to Jira issues, detects when page content drifts from the
+seal, blocks closure on drift, and exposes the evidence through a Rovo
+agent, MCP tools, and Teamwork Graph queries.
 
-> Work in progress for Atlassian Codegeist 2026. The full README (problem,
-> architecture, install and test instructions) lands with Phase 5 delivery
-> readiness.
+Built for Atlassian Codegeist 2026 (Specialized Industries). Clina is not a
+certified compliance tool: it produces **traceability evidence for audits**,
+and every claim it makes is backed by tool output (hashes, versions,
+authors, timestamps).
 
-## Agent skills (regenerating)
+## Who it is for
 
-The `.claude/skills`, `.cursor/skills`, `.gemini/skills` and `.github/skills`
-folders are generated and intentionally not committed. Regenerate them with:
+- Quality/regulatory engineers who must show that requirements did not
+  change silently after approval.
+- Developers and auditors who need a fast answer to "did the spec move
+  since we sealed it?".
 
+## How it works
+
+1. **Seal.** An engineer seals a Confluence page against a Jira issue. Clina
+   normalizes the page body (formatting-only edits do not count), takes a
+   SHA-256 hash, and stores `{issueKey, pageId, version, hash, sealedBy,
+   sealedAt, note}` plus the sealed text.
+2. **Verify (instant).** Opening the Jira panel recomputes the hash of the
+   page's current version and compares it with the seal: `VERIFIED`, `DRIFT`
+   (with a word-diff summary), or `UNSEALED`.
+3. **Refresh (background).** A Confluence `avi:confluence:updated:page`
+   trigger re-checks affected issues within a few minutes and marks drifted
+   ones (label + comment + issue property).
+4. **Block.** A Jira workflow validator rejects transitions to Done while
+   the issue is in drift.
+5. **Ask.** The "Clina Audit Assistant" Rovo agent answers drift questions
+   using the same core functions as the panel. Its tools are also exposed
+   over MCP, and the traceability tree is powered by live Teamwork Graph
+   queries.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph UI[UI Kit / Custom UI]
+        Panel[jira:issuePanel]
+        Context[jira:issueContext]
+        Matrix[jira:globalPage]
+    end
+    subgraph Rovo[Rovo]
+        Agent[rovo:agent]
+        Skill[rovo:skill]
+        MCP[rovo:mcp]
+        Actions[action x4]
+    end
+    subgraph Core[Backend functions]
+        Resolver[resolver]
+        Trigger[Confluence trigger]
+        Validator[workflow validator]
+        DynProps[dynamic properties]
+        Lib[src/core: drift engine, store, jira, confluence, twg]
+    end
+    Panel --> Resolver
+    Context --> Resolver
+    Matrix --> Resolver
+    Agent --> Skill
+    Agent --> Actions
+    MCP --> Actions
+    Actions --> Lib
+    Resolver --> Lib
+    Trigger --> Lib
+    Validator --> Lib
+    DynProps --> Lib
+    Lib --> Jira[(Jira REST)]
+    Lib --> Conf[(Confluence REST)]
+    Lib --> TWG[(Teamwork Graph)]
+    Lib --> KVS[(Forge storage)]
 ```
-forge skills install
-```
+
+All entry points (panel, trigger, validator, actions) call the same
+`src/core/*` services. No logic is duplicated, and Clina makes zero Forge
+LLM calls anywhere.
+
+## Modules and bonus prizes
+
+| Module | Keys | Bonus it supports |
+| --- | --- | --- |
+| `rovo:agent` | `clina-audit-agent` (skill + 4 actions) | Rovo Agent |
+| `rovo:skill` | `audit-drift` (`skills/audit-drift/SKILL.md`) | Rovo Agent |
+| `action` x4 | `audit-issue-drift`, `seal-baseline`, `list-drifted-issues`, `query-traceability-graph` | Rovo Agent |
+| `rovo:mcp` | `clina-mcp-tools` (the 4 actions as tools) | rovo:mcp |
+| Teamwork Graph (curated queries, `api.asUser().requestTeamworkGraph`) | see below | Teamwork Graph |
+| `jira:issuePanel`, `jira:issueContext` (+ dynamic lozenge), `jira:globalPage` | `clina-issue-panel`, `clina-issue-context`, `clina-global-page` | - |
+| `trigger` (`avi:confluence:updated:page`), `jira:workflowValidator` | `confluence-page-drift-trigger`, `clina-drift-check` | - |
+
+### Teamwork Graph queries used
+
+Five curated typed queries in `src/core/twg.js`, each called with
+`operationName` identical to the query name (`clina_` prefix):
+
+- `clina_issueHierarchy` — related work items for an issue (parent,
+  children, linked issues).
+- `clina_pageContributors` — authors of a Confluence page.
+- `clina_pageOwners` — approvers/owners of a page.
+- `clina_pageCreator` — creator of a page.
+- `clina_linkedPages` — pages linked from a page.
+
+Results are valid only with `data` and no `errors` (failures can return
+HTTP 200); transient errors retry, and every UI section shows its own
+ok/empty/error status. Raw `cypherQuery` is not used (unavailable to new
+apps); no persisted query was needed.
+
+### External MCP clients (Preview, optional)
+
+Tools are always available to Rovo agents. External clients (Cursor,
+Claude Code, …) need a site/org admin to enable exposure per installation:
+Atlassian Administration → Apps → Sites → your site → Connected apps →
+Clina → app details → Tools → turn on the tools. Endpoint:
+`https://mcp.atlassian.com/forge/<appId-UUID>`. Connecting opens an OAuth
+consent screen (site + scopes + tools); tool calls run with the invoking
+user's site permissions. Note: on our demo site the Tools section stays
+hidden until app sharing is enabled in the developer console, so external
+access is documented but untested (see Limits).
+
+## Install (judges)
+
+Prerequisites: a Jira + Confluence Cloud site where you are admin, and the
+installation link from the developer (Distribution → Sharing).
+
+1. Open the installation link, choose your site, and install on **both**
+   Jira and Confluence (the app needs both products; one install per
+   product from the same link).
+2. Review the scope consent screen (Jira read/write, Confluence read,
+   app storage, Teamwork Graph reads) and accept.
+3. In Jira, open any issue: the Clina sidebar entry shows a live status
+   lozenge; "View app actions" → Clina opens the full panel.
+4. In the header, Apps → "Clina traceability matrix" opens the portfolio
+   page.
+5. To enforce closure blocking: Project settings → Workflows → edit the
+   workflow → Done transition → Validators → Add → "Clina drift check" →
+   Publish (company-managed project, admin).
+
+## Try it in 3 minutes (judges)
+
+On your own site, with any Jira issue and any Confluence page:
+
+1. Open the issue → Clina panel → enter the page ID or URL → Seal
+   baseline. Status becomes VERIFIED.
+2. Edit one real sentence on the Confluence page → back in Jira,
+   Re-verify. Status becomes DRIFT with versions, author, and a word-diff
+   summary. (A bold-only edit keeps VERIFIED: formatting is ignored.)
+3. Try to move the issue to Done: the validator rejects it with the drift
+   evidence. Re-seal, then Done succeeds.
+4. In Rovo Chat: `@Clina Audit Assistant audit drift for <KEY>`, then
+   `which issues are in drift?`, then `seal a baseline for <KEY> with
+   page <ID>` (note the confirmation card before the seal runs).
+5. Open Apps → "Clina traceability matrix": the drifted-issues table with
+   a project filter and CSV export.
+
+A one-click "Create demo content" seeder (sample requirements page +
+linked epic, implementation, test and risk issues with baselines) is
+planned; it needs one extra Confluence write scope, which is pending
+approval because it forces a major version bump and re-consent.
+
+## Develop
+
+- `npm install` (root and `static/hello-world`), `npm test` (unit tests
+  for the drift engine and the TWG client).
+- `forge lint` after every manifest change; `forge deploy -e development`
+  often; install with `forge install --site <url> --product <jira|
+  confluence> --environment development`.
+- Agent skills folders (`.claude/skills`, …) are generated and not
+  committed: regenerate with `forge skills install`.
+
+## Limits and tradeoffs
+
+- The validator is **fail-open by design**: if it cannot reach Confluence
+  or storage (infrastructure error), it allows the transition and logs the
+  error rather than freezing every closure in the project. Drift verdicts
+  themselves always block.
+- **UNSEALED issues are not blocked**: only issues with a sealed baseline
+  that drifted are rejected. Sealing is the explicit act that opts an
+  issue into enforcement.
+- The Confluence trigger can lag (observed up to ~3 minutes); the panel
+  always recomputes live, so the demo never depends on the trigger.
+- Preview modules are used (`jira:workflowValidator`, `rovo:mcp`,
+  Teamwork Graph): stable and supported, but subject to shorter
+  deprecation windows than GA.
+- Teamwork Graph runs as the user only (`asUser`); background contexts
+  (trigger, validator, lozenge) never call it.
+- Single-site, multi-app compatibility (Jira required, Confluence
+  connected): the app must be installed on both products of the same site.
+- External MCP exposure is Preview, per-installation, and currently
+  untested: the Tools toggles in Connected apps only appear once app
+  sharing is enabled.
+- Clina is traceability evidence for audits, not a certified compliance
+  tool. It never says "compliant" or "certified", and the agent refuses to
+  certify anything without tool output.
+

@@ -27,7 +27,9 @@ evidence for an audit.
 ## Rules
 
 - Never describe results as "compliant" or "certified". Use the phrase
-  "traceability evidence for audits".
-- If an action returns a STUB response, tell the user that step is not
-  implemented yet instead of inventing results.
+  "traceability evidence for audits". Never certify anything.
+- Cite evidence for every claim: content hash, sealed and current versions,
+  change author, and timestamps, all taken from tool output.
+- If a tool returns empty or error sections, report exactly that (which
+  section, empty or the error message) instead of guessing or filling gaps.
 - If no baseline exists for a page, say so explicitly; do not guess.

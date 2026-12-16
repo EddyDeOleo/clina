@@ -325,6 +325,16 @@ function Matrix() {
     <div>
       <h3>Clina traceability matrix</h3>
       <div>
+        <h4>Try it in 3 minutes (any issue + any Confluence page)</h4>
+        <ol>
+          <li>Open a Jira issue → Clina panel → seal the page → VERIFIED.</li>
+          <li>Edit one real sentence on the page → Re-verify → DRIFT with a word-diff summary.</li>
+          <li>Move the issue to Done: blocked on drift. Re-seal, then Done succeeds.</li>
+          <li>Ask Rovo: @Clina Audit Assistant `audit drift for KEY`, `which issues are in drift?`.</li>
+          <li>This table lists drifted issues; filter by project or Export CSV for audit evidence.</li>
+        </ol>
+      </div>
+      <div>
         <span>Drifted issues{appliedFilter ? ` in project ${appliedFilter}` : ' across all projects'}.</span>
       </div>
       <div>
