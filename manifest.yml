@@ -1,0 +1,186 @@
+modules:
+  jira:issuePanel:
+    - key: clina-hello-world-panel
+      resource: main
+      resolver:
+        function: resolver
+      viewportSize: medium
+      title: Clina
+      icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+  jira:issueContext:
+    - key: clina-issue-context
+      resource: main
+      resolver:
+        function: resolver
+      title: Clina drift status
+      label: Clina
+      dynamicProperties:
+        function: clina-dyn-props-fn
+  jira:globalPage:
+    - key: clina-global-page
+      resource: main
+      resolver:
+        function: resolver
+      title: Clina traceability matrix
+  trigger:
+    - key: confluence-page-drift-trigger
+      events:
+        - avi:confluence:updated:page
+      function: confluence-trigger-fn
+  action:
+    - key: audit-issue-drift
+      name: Audit issue drift
+      function: audit-issue-drift-fn
+      actionVerb: GET
+      description: >
+        Audit a Jira issue for drift between its sealed Confluence baselines
+        and the current page content, and report traceability evidence.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key to audit, for example PROJ-123.
+    - key: seal-baseline
+      name: Seal baseline
+      function: seal-baseline-fn
+      actionVerb: CREATE
+      description: >
+        Seal the current Confluence page content hash as a traceability
+        baseline linked to a Jira issue.
+      inputs:
+        pageId:
+          title: Page ID
+          type: string
+          required: true
+          description: The Confluence page ID to seal a baseline for.
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key to link the sealed baseline to.
+        note:
+          title: Note
+          type: string
+          required: false
+          description: Optional note recorded with the baseline, for example the release under audit.
+    - key: list-drifted-issues
+      name: List drifted issues
+      function: list-drifted-issues-fn
+      actionVerb: GET
+      description: >
+        List Jira issues currently flagged as drifted across the site or one
+        project, for portfolio-level traceability questions.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Optional Jira project key to scope the list, for example PLAT.
+    - key: query-traceability-graph
+      name: Query traceability graph
+      function: query-trace-graph-fn
+      actionVerb: GET
+      description: >
+        Query Teamwork Graph for Confluence pages and links related to a
+        Jira issue, for use as traceability evidence.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key to find related pages for.
+  rovo:mcp:
+    - key: clina-mcp
+      name: Clina Traceability Tools
+      tools:
+        - audit-issue-drift
+        - seal-baseline
+        - list-drifted-issues
+        - query-traceability-graph
+  rovo:skill:
+    - key: audit-drift
+      source:
+        dir: skills/audit-drift
+      dependencies:
+        tools:
+          - audit-issue-drift
+          - seal-baseline
+          - list-drifted-issues
+          - query-traceability-graph
+  rovo:agent:
+    - key: clina-audit-agent
+      name: Clina Audit Assistant
+      description: Answers drift and traceability questions for regulated software audits.
+      prompt: >
+        You are Clina, an assistant that helps medical software teams gather
+        traceability evidence for audits. You can check whether Confluence
+        content linked to a Jira issue changed since its baseline was sealed,
+        seal new baselines, list drifted issues across the site or a project,
+        and find related pages. Use the audit-drift skill
+        workflow when answering drift questions. Never describe results as
+        compliant or certified; always say traceability evidence for audits.
+      conversationStarters:
+        - Audit drift for an issue
+        - Seal a baseline
+        - Which issues are in drift?
+      actions:
+        - audit-issue-drift
+        - seal-baseline
+        - list-drifted-issues
+        - query-traceability-graph
+      skills:
+        - audit-drift
+  jira:workflowValidator:
+    - key: clina-closure-validator
+      name: Clina drift check
+      description: Blocks the transition when linked Confluence content drifted since its sealed baseline.
+      function: closure-validator-fn
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: closure-validator-fn
+      handler: closureValidator.validate
+    - key: confluence-trigger-fn
+      handler: confluenceTrigger.run
+    - key: audit-issue-drift-fn
+      handler: auditIssueDrift.run
+    - key: seal-baseline-fn
+      handler: sealBaseline.run
+    - key: query-trace-graph-fn
+      handler: queryTraceGraph.run
+    - key: list-drifted-issues-fn
+      handler: listDriftedIssues.run
+    - key: clina-dyn-props-fn
+      handler: dynamicProperties.run
+resources:
+  - key: main
+    path: static/hello-world/build
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.summary
+    - read:page:confluence
+    - storage:app
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/83196515-1c00-423a-971a-16b96d14fde9
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: clina
+    description: 'Medical software traceability evidence: drift detection and sealed audit baselines'
+    keywords:
+      - drift-detection
+      - audit-baselines
+      - traceability
