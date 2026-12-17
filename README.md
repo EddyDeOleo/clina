@@ -129,15 +129,30 @@ installation link from the developer (Distribution → Sharing).
 1. Open the installation link, choose your site, and install on **both**
    Jira and Confluence (the app needs both products; one install per
    product from the same link).
-2. Review the scope consent screen (Jira read/write, Confluence read,
-   app storage, Teamwork Graph reads) and accept.
+2. Review the scope consent screen (Jira read/write, Confluence read and
+   page create for the demo seeder, app storage, Teamwork Graph reads)
+   and accept. You must be a site admin to install an app. The site must
+   run **both** Jira and Confluence: the app is registered for both
+   products, so the install link only works on sites that have both.
+   The link always installs the latest production version. Minor
+   production updates apply automatically; a new major version (added
+   scopes) is not applied automatically — a site admin must upgrade and
+   re-consent. The developer can keep deploying to production after
+   sharing is enabled; sites simply pick up the new version as above.
 3. In Jira, open any issue: the Clina sidebar entry shows a live status
    lozenge; "View app actions" → Clina opens the full panel.
 4. In the header, Apps → "Clina traceability matrix" opens the portfolio
    page.
-5. To enforce closure blocking: Project settings → Workflows → edit the
-   workflow → Done transition → Validators → Add → "Clina drift check" →
-   Publish (company-managed project, admin).
+5. Optional — to enforce closure blocking: Project settings → Workflows →
+   edit the workflow → Done transition → Validators → Add → "Clina drift
+   check" → Publish (company-managed project, admin). Note: with both the
+   development and production installs on one site, two identical "Clina
+   drift check" entries appear. Attach one, try to close a drifted issue,
+   and check which environment logs
+   `[clina] validator verdict for <KEY>: DRIFT.` (`forge logs -e
+   production` or `-e development`); the one that logged is the one you
+   attached. On a judge's site only production exists, so there is no
+   ambiguity.
 
 ## Try it in 3 minutes (judges)
 
@@ -156,10 +171,17 @@ On your own site, with any Jira issue and any Confluence page:
 5. Open Apps → "Clina traceability matrix": the drifted-issues table with
    a project filter and CSV export.
 
-A one-click "Create demo content" seeder (sample requirements page +
-linked epic, implementation, test and risk issues with baselines) is
-planned; it needs one extra Confluence write scope, which is pending
-approval because it forces a major version bump and re-consent.
+A one-click "Create demo content" seeder on the matrix page creates the
+sample requirements page ("Infusion Pump - Alarm Requirements
+(REQ-ALARM-001)") plus linked epic, implementation, test and risk issues
+with sealed baselines, in any space and project you choose: enter a
+space ID (or any page URL in the space) and a project key. It is
+idempotent — running it again reuses the same page and issues and
+reports `already-sealed` instead of duplicating anything. There is no
+automated reset button: deleting pages and issues would need destructive
+delete scopes, so to clean up, delete the seeded page and the issues
+labelled `clina-demo` manually (or simply leave them; re-running the
+seeder reuses them).
 
 ## Develop
 
