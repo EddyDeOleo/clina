@@ -18,6 +18,7 @@ import {
   listDriftedIssues,
   sealBaseline,
 } from './core/clina.js';
+import { createDemoContent } from './core/demo.js';
 
 const resolver = new Resolver();
 
@@ -85,6 +86,25 @@ resolver.define('listDriftedIssues', async (req) => {
   const requestJira = (path, options) => api.asUser().requestJira(path, options);
   const result = await listDriftedIssues(requestJira, projectKey);
   return { ...result, projectKey: projectKey || 'all projects' };
+});
+
+// One-click demo content (global page button). Payload:
+// { spaceIdOrPageUrl, projectKey }. Runs as the invoking admin, so their
+// own space/project permissions decide what can be created. Idempotent:
+// re-running reuses the same page and issues instead of duplicating them.
+resolver.define('createDemoContent', async (req) => {
+  const actor = req.context.accountId || 'app';
+  const { spaceIdOrPageUrl, projectKey } = req.payload || {};
+  const requestConfluence = (path, options) => api.asUser().requestConfluence(path, options);
+  const requestJira = (path, options) => api.asUser().requestJira(path, options);
+  const result = await createDemoContent({
+    spaceIdOrPageUrl,
+    projectKey,
+    actor,
+    requestConfluence,
+    requestJira,
+  });
+  return result;
 });
 
 export const handler = resolver.getDefinitions();
