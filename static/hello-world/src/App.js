@@ -270,6 +270,104 @@ function Tree({ matrix }) {
   );
 }
 
+// Admin demo seeder (Phase 5.2): creates the English requirements page plus
+// epic/implementation/test/risk issues with remote links and sealed
+// baselines. Idempotent: the backend reuses the same objects on re-runs and
+// reports created-vs-reused for every step, including verbatim errors.
+function DemoSeed() {
+  const [spaceInput, setSpaceInput] = useState('');
+  const [projectKey, setProjectKey] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  const create = async () => {
+    setBusy(true);
+    setError(null);
+    setResult(null);
+    try {
+      const outcome = await invoke('createDemoContent', {
+        spaceIdOrPageUrl: spaceInput,
+        projectKey,
+      });
+      setResult(outcome);
+    } catch (err) {
+      setError(err && err.message ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div>
+      <h4>Create demo content (admin)</h4>
+      <div>
+        <span>
+          Creates the English page &quot;Infusion Pump - Alarm Requirements
+          (REQ-ALARM-001)&quot;, four linked issues (epic, implementation, test,
+          risk) and sealed baselines. Safe to run again: existing objects
+          are reused, never duplicated.
+        </span>
+      </div>
+      <div>
+        <label>
+          Space ID or any page URL in the space:{' '}
+          <input
+            type="text"
+            value={spaceInput}
+            onChange={(e) => setSpaceInput(e.target.value)}
+            placeholder="Space ID, or /wiki/spaces/KEY/pages/123... URL"
+          />
+        </label>
+      </div>
+      <div>
+        <label>
+          Jira project key:{' '}
+          <input
+            type="text"
+            value={projectKey}
+            onChange={(e) => setProjectKey(e.target.value)}
+            placeholder="Project key, e.g. PLAT"
+          />
+        </label>{' '}
+        <button type="button" onClick={create} disabled={busy || !spaceInput || !projectKey}>
+          {busy ? 'Creating...' : 'Create demo content'}
+        </button>
+      </div>
+      {error && (
+        <div>
+          <strong>Error: </strong>
+          <span>{error}</span>
+        </div>
+      )}
+      {result && (
+        <div>
+          <div>
+            <span>
+              Page {result.page.action}: {result.page.title} (ID {result.page.pageId})
+              {result.page.url ? ` — ${result.page.url}` : ' (no URL returned)'}
+              {' '}in space {result.spaceId} via {result.spaceSource}, project{' '}
+              {result.projectKey}.
+            </span>
+          </div>
+          <ul>
+            {result.issues.map((issue) => (
+              <li key={issue.role}>
+                <span>
+                  {issue.role}: {issue.key || '(not created)'} — {issue.action};
+                  parent: {issue.parent}; page link: {issue.remoteLink}; baseline:{' '}
+                  {issue.baseline}
+                  {issue.error ? `; error: ${issue.error}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Global page (Apps menu): portfolio drift matrix with a project filter and
 // CSV export. Lists issues carrying the drift label via listDriftedIssues.
 function Matrix() {
@@ -324,6 +422,7 @@ function Matrix() {
   return (
     <div>
       <h3>Clina traceability matrix</h3>
+      <DemoSeed />
       <div>
         <h4>Try it in 3 minutes (any issue + any Confluence page)</h4>
         <ol>
