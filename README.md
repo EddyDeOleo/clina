@@ -125,8 +125,10 @@ flow carry the Jira/Confluence audiences, not the Forge resource, and
 the endpoint answers 401 to them; the pushed-authorization path with an
 explicit `resource` parameter additionally requires a manually
 configured developer-console app rather than a dynamically registered
-client. Tool calls from Rovo (the same tools, via `rovo:mcp`) are
-verified working; external-client tool calls are not (see Limits).
+client. No stronger claim is made: the `rovo:mcp` module is deployed
+with its tools list, and the Rovo agent calls its actions through the
+`rovo:agent` module, not through `rovo:mcp`. An external `tools/call`
+is not verified (see Limits).
 
 ## Install (judges)
 
@@ -195,6 +197,14 @@ delete scopes, so to clean up, delete the seeded page and the issues
 labelled `clina-demo` manually (or simply leave them; re-running the
 seeder reuses them).
 
+**Finding the seeder values.** Confluence shows only the space *key*
+(for example `MFS`), but the seeder accepts the numeric space ID or any
+page URL in the space. To get the numeric ID: while logged in to your
+site, open `https://<your-site>.atlassian.net/wiki/api/v2/spaces`, find
+your space by name or key, and copy its numeric `id` field. The Jira
+project key is the prefix of your issue keys (for example `DEMO` in
+`DEMO-1`).
+
 ## Develop
 
 - `npm install` (root and `static/hello-world`), `npm test` (unit tests
@@ -235,8 +245,9 @@ seeder reuses them).
   dynamic client registration, consent and token minting. Not verified:
   a tool call from an external MCP client — tokens minted through the
   standard flow do not carry the Forge resource as audience and the
-  endpoint returns 401 (details above). The same tools are verified
-  working from Rovo via `rovo:mcp`.
+  endpoint returns 401 (details above). The `rovo:mcp` module is
+  deployed with its tools list; the Rovo agent's actions run via
+  `rovo:agent`, and no stronger MCP claim is made.
 - Clina is traceability evidence for audits, not a certified compliance
   tool. It never says "compliant" or "certified", and the agent refuses to
   certify anything without tool output.

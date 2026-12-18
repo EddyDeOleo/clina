@@ -569,7 +569,11 @@ function DemoSeed({ onSeeded }) {
           value={spaceInput}
           onChange={(e) => setSpaceInput(e.target.value)}
           placeholder="Space ID, or /wiki/spaces/KEY/pages/123... URL"
+          aria-describedby="clina-seed-space-help"
         />
+        <div id="clina-seed-space-help" className="clina-small clina-muted" style={{ marginTop: 4 }}>
+          Tip: while logged in to your site, open /wiki/api/v2/spaces to find the numeric id for your space.
+        </div>
       </div>
       <div className="clina-field">
         <label className="clina-label" htmlFor="clina-seed-project">Jira project key</label>
