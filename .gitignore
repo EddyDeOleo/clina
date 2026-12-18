@@ -76,6 +76,10 @@ clina-browser/
 # Third-party skills installed via the skills CLI (vercel-labs find-skills and
 # any design skill it selects): generated/vendor files, never committed.
 .agents/skills/
+skills-lock.json
+
+# Submission pack (Track D): contains the private install link; never commit.
+SUBMISSION.md
 
 # Test coverage output
 coverage/

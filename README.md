@@ -117,9 +117,16 @@ Atlassian Administration → Apps → Sites → your site → Connected apps →
 Clina → app details → Tools → turn on the tools. Endpoint:
 `https://mcp.atlassian.com/forge/<appId-UUID>`. Connecting opens an OAuth
 consent screen (site + scopes + tools); tool calls run with the invoking
-user's site permissions. Note: on our demo site the Tools section stays
-hidden until app sharing is enabled in the developer console, so external
-access is documented but untested (see Limits).
+user's site permissions. Verified on our demo site: sharing enabled,
+Tools toggled on in Connected apps, OAuth discovery / dynamic client
+registration / consent / token minting all work. Not verified: an actual
+tool call from an external client. Tokens minted through the standard
+flow carry the Jira/Confluence audiences, not the Forge resource, and
+the endpoint answers 401 to them; the pushed-authorization path with an
+explicit `resource` parameter additionally requires a manually
+configured developer-console app rather than a dynamically registered
+client. Tool calls from Rovo (the same tools, via `rovo:mcp`) are
+verified working; external-client tool calls are not (see Limits).
 
 ## Install (judges)
 
@@ -207,6 +214,13 @@ seeder reuses them).
 - **UNSEALED issues are not blocked**: only issues with a sealed baseline
   that drifted are rejected. Sealing is the explicit act that opts an
   issue into enforcement.
+- The validator guards whatever project shares the workflow it is
+  attached to. On our demo site the TD project shares the MOBL workflow
+  scheme, so the "Clina drift check" on that Done transition also
+  governs MOBL. That is harmless there (fail-open, and MOBL issues are
+  UNSEALED), but on a judge's site check your workflow scheme before
+  attaching: one validator on a shared Done transition covers every
+  project in the scheme.
 - The Confluence trigger can lag (observed up to ~3 minutes); the panel
   always recomputes live, so the demo never depends on the trigger.
 - Preview modules are used (`jira:workflowValidator`, `rovo:mcp`,
@@ -216,9 +230,13 @@ seeder reuses them).
   (trigger, validator, lozenge) never call it.
 - Single-site, multi-app compatibility (Jira required, Confluence
   connected): the app must be installed on both products of the same site.
-- External MCP exposure is Preview, per-installation, and currently
-  untested: the Tools toggles in Connected apps only appear once app
-  sharing is enabled.
+- External MCP exposure is Preview and per-installation. Verified:
+  admin enablement (Tools on in Connected apps), OAuth discovery,
+  dynamic client registration, consent and token minting. Not verified:
+  a tool call from an external MCP client — tokens minted through the
+  standard flow do not carry the Forge resource as audience and the
+  endpoint returns 401 (details above). The same tools are verified
+  working from Rovo via `rovo:mcp`.
 - Clina is traceability evidence for audits, not a certified compliance
   tool. It never says "compliant" or "certified", and the agent refuses to
   certify anything without tool output.
