@@ -87,10 +87,10 @@ LLM calls anywhere.
 | `rovo:agent` | `clina-audit-agent` (skill + 4 actions) | Rovo Agent |
 | `rovo:skill` | `audit-drift` (`skills/audit-drift/SKILL.md`) | Rovo Agent |
 | `action` x4 | `audit-issue-drift`, `seal-baseline`, `list-drifted-issues`, `query-traceability-graph` | Rovo Agent |
-| `rovo:mcp` | `clina-mcp-tools` (the 4 actions as tools) | rovo:mcp |
+| `rovo:mcp` | `clina-mcp` (the 4 actions as tools) | rovo:mcp |
 | Teamwork Graph (curated queries, `api.asUser().requestTeamworkGraph`) | see below | Teamwork Graph |
-| `jira:issuePanel`, `jira:issueContext` (+ dynamic lozenge), `jira:globalPage` | `clina-issue-panel`, `clina-issue-context`, `clina-global-page` | - |
-| `trigger` (`avi:confluence:updated:page`), `jira:workflowValidator` | `confluence-page-drift-trigger`, `clina-drift-check` | - |
+| `jira:issuePanel`, `jira:issueContext` (+ dynamic lozenge), `jira:globalPage` | `clina-hello-world-panel`, `clina-issue-context`, `clina-global-page` | - |
+| `trigger` (`avi:confluence:updated:page`), `jira:workflowValidator` | `confluence-page-drift-trigger`, `clina-closure-validator` ("Clina drift check") | - |
 
 ### Teamwork Graph queries used
 
