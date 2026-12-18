@@ -73,6 +73,9 @@ clina-browser/
 .gemini/skills/
 .github/skills/
 **/.forge-skills.json
+# Third-party skills installed via the skills CLI (vercel-labs find-skills and
+# any design skill it selects): generated/vendor files, never committed.
+.agents/skills/
 
 # Test coverage output
 coverage/
