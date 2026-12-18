@@ -15,7 +15,7 @@
 // installation (resolver, trigger, validator, actions). Entity properties
 // would force a pageId -> issueKey index anyway, plus one REST call per
 // issue, and the trigger would still need that index from somewhere else.
-import { kvs } from '@forge/kvs';
+import { kvs, WhereConditions } from '@forge/kvs';
 
 // The audit trail is append-only from the app's point of view: entries are
 // never edited or deleted by normal flows, only appended. It is capped at
@@ -96,4 +96,42 @@ export async function appendAuditEvent(pageId, event) {
 export async function getAuditTrail(pageId) {
   const stored = await kvs.get(auditKey(pageId));
   return Array.isArray(stored) ? stored : [];
+}
+
+// List every record whose key starts with a prefix, following KVS query
+// cursors until exhausted (query page limit max is 100). Used by the
+// privacy job to enumerate baseline/status/audit records by account ID;
+// key-only filtering is the only condition KVS queries support.
+export async function listByPrefix(prefix) {
+  const out = [];
+  let cursor;
+  for (;;) {
+    let query = kvs
+      .query()
+      .where('key', WhereConditions.beginsWith(prefix))
+      .limit(100);
+    if (cursor) {
+      query = query.cursor(cursor);
+    }
+    const page = await query.getMany();
+    for (const result of page.results || []) {
+      out.push({ key: result.key, value: result.value });
+    }
+    if (!page.nextCursor) {
+      break;
+    }
+    cursor = page.nextCursor;
+  }
+  return out;
+}
+
+// Raw single-key access for module-owned keys (the privacy throttle
+// index). Kept here so ALL KVS access stays in the storage layer.
+export async function getStoredValue(key) {
+  return kvs.get(key);
+}
+
+export async function setStoredValue(key, value) {
+  await kvs.set(key, value);
+  return value;
 }

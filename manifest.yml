@@ -158,6 +158,13 @@ modules:
       handler: listDriftedIssues.run
     - key: clina-dyn-props-fn
       handler: dynamicProperties.run
+    - key: privacy-job-fn
+      handler: privacyJob.run
+      timeoutSeconds: 120
+  scheduledTrigger:
+    - key: privacy-report-trigger
+      function: privacy-job-fn
+      interval: day
 resources:
   - key: main
     path: static/hello-world/build
@@ -169,6 +176,7 @@ permissions:
     - read:page:confluence
     - write:page:confluence
     - storage:app
+    - report:personal-data
     - read:graph:issue:jira
     - read:graph:page:confluence
     - read:graph:user:atlassian

@@ -54,6 +54,35 @@ Clina does **not** store email addresses or display names. Display
 names shown in the traceability matrix are fetched live from Atlassian
 Teamwork Graph at view time and are not persisted by the app.
 
+The `text` field of a baseline is the sealed page's own content. If a
+Confluence page contains personal data written on the page itself
+(names, emails, free text), that content is copied into the sealed
+baseline (capped at 20,000 characters) so drift diffs can be shown.
+
+## Personal data reporting
+
+Because Clina stores Atlassian account IDs (`sealedBy`, `changedBy`,
+and audit `actor`), it reports them to Atlassian under the Personal
+Data Reporting API (`privacy.reportPersonalData`, scope
+`report:personal-data`), as described in Atlassian's user privacy
+guide for app developers. A scheduled job runs daily; per the guide's
+7-day cycle it reports each stored account ID at most once every 7
+days, with the oldest stored timestamp for that account.
+
+Atlassian answers per account:
+
+- **No action required**: nothing changes.
+- **Updated**: the account's data changed. Clina stores no names or
+  emails to refresh, so it records a refresh timestamp and reports
+  from that timestamp in the next cycle.
+- **Closed**: the account is deleted. Clina replaces the account ID
+  with the fixed placeholder `deleted-account` in every baseline,
+  status record and audit entry that held it. Hashes, versions and
+  timestamps are kept, so the audit trail stays valid without the ID.
+
+Reporting sends only account IDs and timestamps, and only to
+Atlassian. Nothing in this job's data leaves Atlassian infrastructure.
+
 ## Retention and deletion
 
 Data is kept while the app is installed. On uninstall, Atlassian
