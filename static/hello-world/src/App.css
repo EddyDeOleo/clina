@@ -27,17 +27,22 @@
   --clina-on-brand: var(--ds-text-inverse, #ffffff);
   --clina-focus: var(--ds-border-focused, #388bff);
 
-  --clina-ok-bg: var(--ds-background-success-subtle, #e3fcef);
-  --clina-ok-fg: var(--ds-text-success, #006644);
-  --clina-ok-border: var(--ds-border-success, #4bce97);
+  /* Status pairs are defined directly (not via --ds-* semantic tokens):
+     on the verification site --ds-background-success-subtle resolved to a
+     saturated lime, which fights the calm audit-record identity. These
+     pairs are the calm Atlassian-subtle values, switched by
+     data-color-mode per the Forge theming docs' custom-scheme path. */
+  --clina-ok-bg: #e3fcef;
+  --clina-ok-fg: #006644;
+  --clina-ok-border: #4bce97;
 
-  --clina-bad-bg: var(--ds-background-danger-subtle, #ffede6);
-  --clina-bad-fg: var(--ds-text-danger, #ae2e24);
-  --clina-bad-border: var(--ds-border-danger, #e7746b);
+  --clina-bad-bg: #ffede6;
+  --clina-bad-fg: #ae2e24;
+  --clina-bad-border: #e7746b;
 
-  --clina-warn-bg: var(--ds-background-warning-subtle, #fff4d6);
-  --clina-warn-fg: var(--ds-text-warning, #7a5c00);
-  --clina-warn-border: var(--ds-border-warning, #e2b203);
+  --clina-warn-bg: #fff4d6;
+  --clina-warn-fg: #7a5c00;
+  --clina-warn-border: #e2b203;
 
   --clina-space-100: var(--ds-space-100, 4px);
   --clina-space-200: var(--ds-space-200, 8px);
@@ -62,17 +67,17 @@ html[data-color-mode='dark'] {
   --clina-on-brand: var(--ds-text-inverse, #1d2125);
   --clina-focus: var(--ds-border-focused, #85b8ff);
 
-  --clina-ok-bg: var(--ds-background-success-subtle, #14301f);
-  --clina-ok-fg: var(--ds-text-success, #82e0aa);
-  --clina-ok-border: var(--ds-border-success, #2f7d4f);
+  --clina-ok-bg: #14301f;
+  --clina-ok-fg: #82e0aa;
+  --clina-ok-border: #2f7d4f;
 
-  --clina-bad-bg: var(--ds-background-danger-subtle, #3d1a12);
-  --clina-bad-fg: var(--ds-text-danger, #f5a08c);
-  --clina-bad-border: var(--ds-border-danger, #a33b2c);
+  --clina-bad-bg: #3d1a12;
+  --clina-bad-fg: #f5a08c;
+  --clina-bad-border: #a33b2c;
 
-  --clina-warn-bg: var(--ds-background-warning-subtle, #3d2f0a);
-  --clina-warn-fg: var(--ds-text-warning, #f0c93f);
-  --clina-warn-border: var(--ds-border-warning, #8a6d1c);
+  --clina-warn-bg: #3d2f0a;
+  --clina-warn-fg: #f0c93f;
+  --clina-warn-border: #8a6d1c;
 }
 
 /* --- Base --- */
