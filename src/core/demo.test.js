@@ -17,6 +17,7 @@ import {
   buildDemoPageStorage,
   errorText,
   pageWebUrl,
+  resolveIssueTypes,
   validateDemoInputs,
 } from './demo.js';
 
@@ -109,6 +110,68 @@ describe('pageWebUrl', () => {
 
   it('returns the relative path when no base exists anywhere', () => {
     expect(pageWebUrl({ _links: { webui: '/spaces/MFS/pages/1' } })).toBe('/spaces/MFS/pages/1');
+  });
+});
+
+describe('resolveIssueTypes', () => {
+  it('reads issueTypes (REST spelling) and picks Epic parent + Task child', () => {
+    // Mirrors a fresh free site: Epic, Subtask, Task, Idea, Item, Request —
+    // notably no Story, which broke the seeder before the fix.
+    const project = {
+      issueTypes: [
+        { name: 'Epic', subtask: false },
+        { name: 'Subtask', subtask: true },
+        { name: 'Task', subtask: false },
+        { name: 'Idea', subtask: false },
+        { name: 'Item', subtask: false },
+        { name: 'Request', subtask: false },
+      ],
+    };
+    const resolved = resolveIssueTypes(project);
+    expect(resolved.parentType).toBe('Epic');
+    expect(resolved.childType).toBe('Task');
+  });
+
+  it('falls back to Story child when Task is absent but Story exists', () => {
+    const project = {
+      issueTypes: [
+        { name: 'Epic', subtask: false },
+        { name: 'Story', subtask: false },
+      ],
+    };
+    const resolved = resolveIssueTypes(project);
+    expect(resolved.parentType).toBe('Epic');
+    expect(resolved.childType).toBe('Story');
+  });
+
+  it('honors the legacy issuetypes spelling', () => {
+    const project = {
+      issuetypes: [
+        { name: 'Story', subtask: false },
+        { name: 'Bug', subtask: false },
+      ],
+    };
+    const resolved = resolveIssueTypes(project);
+    expect(resolved.parentType).toBe('Story');
+    expect(resolved.childType).toBe('Story');
+  });
+
+  it('defaults to Task/Task when no types are reported', () => {
+    expect(resolveIssueTypes({}).parentType).toBe('Task');
+    expect(resolveIssueTypes({}).childType).toBe('Task');
+    expect(resolveIssueTypes(null).childType).toBe('Task');
+  });
+
+  it('never picks a subtask type', () => {
+    const project = {
+      issueTypes: [
+        { name: 'Subtask', subtask: true },
+        { name: 'Idea', subtask: false },
+      ],
+    };
+    const resolved = resolveIssueTypes(project);
+    expect(resolved.parentType).toBe('Idea');
+    expect(resolved.childType).toBe('Idea');
   });
 });
 

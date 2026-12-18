@@ -237,6 +237,44 @@ async function findOrCreateDemoPage(requestConfluence, spaceId) {
   return { pageId: String(created.id), url: pageWebUrl(created), action: 'created' };
 }
 
+// Pick the parent/child issue type names from a project payload. The REST
+// API returns the list as `issueTypes` with a `subtask` flag per type; the
+// legacy `issuetypes` spelling is honored as a fallback. Parent prefers
+// Epic, then Task, then the first standard (non-subtask) type. Child
+// prefers Task, then Story, then the first standard non-Epic type, so
+// projects without Story (common on fresh sites) still seed. Pure helper
+// so the mapping is unit-testable without a network.
+export function resolveIssueTypes(project) {
+  const raw = Array.isArray(project && project.issueTypes)
+    ? project.issueTypes
+    : Array.isArray(project && project.issuetypes)
+      ? project.issuetypes
+      : [];
+  const types = raw
+    .map((type) => ({ name: type && type.name, subtask: Boolean(type && type.subtask) }))
+    .filter((type) => typeof type.name === 'string');
+  const typeNames = types.map((type) => type.name);
+  const firstStandard = types.find((type) => !type.subtask);
+  const firstNonEpicStandard = types.find((type) => !type.subtask && type.name !== 'Epic');
+  const parentType = typeNames.includes('Epic')
+    ? 'Epic'
+    : typeNames.includes('Task')
+      ? 'Task'
+      : firstStandard
+        ? firstStandard.name
+        : 'Task';
+  const childType = typeNames.includes('Task')
+    ? 'Task'
+    : typeNames.includes('Story')
+      ? 'Story'
+      : firstNonEpicStandard
+        ? firstNonEpicStandard.name
+        : firstStandard
+          ? firstStandard.name
+          : 'Task';
+  return { parentType, childType, typeNames };
+}
+
 // Read the target project and its issue types, so the seeder uses an Epic
 // for the parent only when the project actually offers one. Throws a clear
 // error when the project does not exist or is not readable.
@@ -249,15 +287,7 @@ async function fetchProject(requestJira, projectKey) {
     );
   }
   const project = await response.json();
-  const typeNames = (Array.isArray(project.issuetypes) ? project.issuetypes : [])
-    .map((type) => type && type.name)
-    .filter((name) => typeof name === 'string');
-  return {
-    key: project.key || projectKey,
-    parentType: typeNames.includes('Epic') ? 'Epic' : 'Task',
-    childType: typeNames.includes('Task') ? 'Task' : 'Story',
-    typeNames,
-  };
+  return { key: project.key || projectKey, ...resolveIssueTypes(project) };
 }
 
 // Find already-seeded demo issues in the project (demo label + exact
