@@ -179,6 +179,13 @@ On your own site, with any Jira issue and any Confluence page:
    summary. (A bold-only edit keeps VERIFIED: formatting is ignored.)
 3. Try to move the issue to Done: the validator rejects it with the drift
    evidence. Re-seal, then Done succeeds.
+   **Project type matters for this step.** New Jira projects are
+   team-managed by default. The Done-blocking validator works only in
+   **company-managed** projects: when creating the project (Templates →
+   pick a template → step 2, "Select how your space is managed"), choose
+   **Company-managed** ("Select a company-managed space"). Every other
+   feature — issue panel, sidebar status, traceability matrix, demo
+   seeder, CSV export, and Rovo — works in any project type.
 4. In Rovo Chat: `@Clina Audit Assistant audit drift for <KEY>`, then
    `which issues are in drift?`, then `seal a baseline for <KEY> with
    page <ID>` (note the confirmation card before the seal runs).
