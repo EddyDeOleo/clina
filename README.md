@@ -126,6 +126,11 @@ access is documented but untested (see Limits).
 Prerequisites: a Jira + Confluence Cloud site where you are admin, and the
 installation link from the developer (Distribution → Sharing).
 
+Rovo features (the Clina Audit Assistant agent and its tools) need a
+Rovo-enabled site. On a site without Rovo, the issue panel, the
+traceability matrix page, the drift engine and the workflow validator
+still work exactly as described below; only the agent chat is absent.
+
 1. Open the installation link, choose your site, and install on **both**
    Jira and Confluence (the app needs both products; one install per
    product from the same link).
