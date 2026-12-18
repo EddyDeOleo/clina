@@ -25,6 +25,7 @@ import { edgesToNodes, executeTwg, idFromAri, issueAri, pageAri } from './twg.js
 import {
   addIssueLink,
   appendAuditEvent,
+  getAuditTrail,
   getBaseline,
   getLinkedPageIds,
   setBaseline,
@@ -92,7 +93,8 @@ export async function sealBaseline(args) {
 // instant and deterministic (one Confluence read per page), so the panel and
 // the validator use it instead of waiting for the background trigger.
 // Returns { status, pages: [{ pageId, title, pageStatus, baselineVersion,
-// currentVersion, changedAt, changedBy }] }.
+// currentVersion, hash, currentHash, sealedBy, sealedAt, auditTrail,
+// changedAt, changedBy, diff, diffUnavailableReason }] }.
 export async function getLiveStatus(issueKey, requestConfluence) {
   const pageIds = await getLinkedPageIds(issueKey);
   if (pageIds.length === 0) {
@@ -118,12 +120,21 @@ export async function getLiveStatus(issueKey, requestConfluence) {
         diffUnavailableReason = 'Sealed text was not stored with this baseline; re-seal to enable the word-diff summary.';
       }
     }
+    // Evidence-record fields for the panel (display only; verdicts above
+    // are unchanged). The audit trail is capped in storage; send the most
+    // recent events so the payload stays small.
+    const auditTrail = await getAuditTrail(pageId);
     pages.push({
       pageId,
       title: snapshot.title,
       pageStatus: drifted ? STATUS_DRIFT : STATUS_VERIFIED,
       baselineVersion: baseline.versionNumber,
       currentVersion: snapshot.versionNumber,
+      hash: baseline.hash,
+      currentHash: snapshot.hash,
+      sealedBy: baseline.sealedBy,
+      sealedAt: baseline.sealedAt,
+      auditTrail: auditTrail.slice(-10),
       // Same hash at a newer version means a formatting-only edit: still
       // verified, and the versions tell the story in the UI.
       formatOnlyBump: !drifted && snapshot.versionNumber !== baseline.versionNumber,

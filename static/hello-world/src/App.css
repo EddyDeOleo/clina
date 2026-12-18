@@ -1,0 +1,491 @@
+/*
+ * Clina design system (Custom UI).
+ *
+ * Visual identity: a calm audit record. One bordered evidence file per
+ * surface, hairline dividers, sentence-case labels, and a single signature
+ * treatment — the status hero + evidence rows that read like a sealed
+ * record being inspected. Colors come from Atlassian design tokens
+ * (--ds-*) injected by view.theme.enable(); every token has a fallback in
+ * the matching color mode so the UI stays legible even before the theme
+ * arrives or if a token is renamed upstream.
+ *
+ * Status is never color-only: every state pairs a semantic color with an
+ * icon and a word (VERIFIED / DRIFT / UNSEALED).
+ */
+
+/* --- Semantic status + chrome tokens (light defaults) --- */
+:root {
+  --clina-text: var(--ds-text, #172b4d);
+  --clina-text-subtle: var(--ds-text-subtle, #44546f);
+  --clina-border: var(--ds-border, rgba(9, 30, 66, 0.16));
+  --clina-border-input: var(--ds-border-input, #8590a2);
+  --clina-surface: var(--ds-background-neutral-subtle, #f1f2f4);
+  --clina-surface-hover: var(--ds-background-neutral-hovered, #dcdfe4);
+  --clina-input-bg: var(--ds-background-input, #ffffff);
+  --clina-brand: var(--ds-background-brand-bold, #0c66e4);
+  --clina-brand-hover: var(--ds-background-brand-bold-hovered, #0055cc);
+  --clina-on-brand: var(--ds-text-inverse, #ffffff);
+  --clina-focus: var(--ds-border-focused, #388bff);
+
+  --clina-ok-bg: var(--ds-background-success-subtle, #e3fcef);
+  --clina-ok-fg: var(--ds-text-success, #006644);
+  --clina-ok-border: var(--ds-border-success, #4bce97);
+
+  --clina-bad-bg: var(--ds-background-danger-subtle, #ffede6);
+  --clina-bad-fg: var(--ds-text-danger, #ae2e24);
+  --clina-bad-border: var(--ds-border-danger, #e7746b);
+
+  --clina-warn-bg: var(--ds-background-warning-subtle, #fff4d6);
+  --clina-warn-fg: var(--ds-text-warning, #7a5c00);
+  --clina-warn-border: var(--ds-border-warning, #e2b203);
+
+  --clina-space-100: var(--ds-space-100, 4px);
+  --clina-space-200: var(--ds-space-200, 8px);
+  --clina-space-300: var(--ds-space-300, 12px);
+  --clina-space-400: var(--ds-space-400, 16px);
+  --clina-space-600: var(--ds-space-600, 24px);
+  --clina-radius: var(--ds-border-radius-200, 6px);
+  --clina-radius-lg: var(--ds-border-radius-300, 12px);
+}
+
+/* Dark-mode fallbacks (the --ds-* tokens still win when present). */
+html[data-color-mode='dark'] {
+  --clina-text: var(--ds-text, #d5dce8);
+  --clina-text-subtle: var(--ds-text-subtle, #9fb0c7);
+  --clina-border: var(--ds-border, rgba(255, 255, 255, 0.16));
+  --clina-border-input: var(--ds-border-input, #626f86);
+  --clina-surface: var(--ds-background-neutral-subtle, #282e33);
+  --clina-surface-hover: var(--ds-background-neutral-hovered, #31383f);
+  --clina-input-bg: var(--ds-background-input, #1d2125);
+  --clina-brand: var(--ds-background-brand-bold, #579dff);
+  --clina-brand-hover: var(--ds-background-brand-bold-hovered, #85b8ff);
+  --clina-on-brand: var(--ds-text-inverse, #1d2125);
+  --clina-focus: var(--ds-border-focused, #85b8ff);
+
+  --clina-ok-bg: var(--ds-background-success-subtle, #14301f);
+  --clina-ok-fg: var(--ds-text-success, #82e0aa);
+  --clina-ok-border: var(--ds-border-success, #2f7d4f);
+
+  --clina-bad-bg: var(--ds-background-danger-subtle, #3d1a12);
+  --clina-bad-fg: var(--ds-text-danger, #f5a08c);
+  --clina-bad-border: var(--ds-border-danger, #a33b2c);
+
+  --clina-warn-bg: var(--ds-background-warning-subtle, #3d2f0a);
+  --clina-warn-fg: var(--ds-text-warning, #f0c93f);
+  --clina-warn-border: var(--ds-border-warning, #8a6d1c);
+}
+
+/* --- Base --- */
+.clina-root {
+  color: var(--clina-text);
+  /* Match the host surface the panel sits on (docs: utility elevation
+     surface current); fallback keeps a legible surface if absent. */
+  background: var(--ds-utility-elevation-surface-current, var(--clina-input-bg));
+  font-size: 14px;
+  line-height: 1.45;
+  padding: var(--clina-space-400);
+  max-width: 880px;
+}
+.clina-root--panel {
+  padding: var(--clina-space-300);
+  max-width: none;
+}
+
+.clina-h {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 var(--clina-space-300);
+}
+.clina-h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: var(--clina-space-600) 0 var(--clina-space-200);
+}
+.clina-muted {
+  color: var(--clina-text-subtle);
+}
+.clina-small {
+  font-size: 12px;
+}
+
+/* --- Status hero: the signature element --- */
+.clina-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--clina-space-300);
+  border: 1px solid var(--clina-border);
+  border-left: 4px solid var(--clina-border);
+  border-radius: var(--clina-radius);
+  padding: var(--clina-space-300) var(--clina-space-400);
+  margin-bottom: var(--clina-space-400);
+  background: var(--clina-surface);
+}
+.clina-hero--verified {
+  border-left-color: var(--clina-ok-border);
+  background: var(--clina-ok-bg);
+}
+.clina-hero--drift {
+  border-left-color: var(--clina-bad-border);
+  background: var(--clina-bad-bg);
+}
+.clina-hero--unsealed {
+  border-left-color: var(--clina-warn-border);
+  background: var(--clina-warn-bg);
+}
+.clina-hero-icon {
+  flex: none;
+  margin-top: 2px;
+}
+.clina-hero-word {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+.clina-hero--verified .clina-hero-word { color: var(--clina-ok-fg); }
+.clina-hero--drift .clina-hero-word { color: var(--clina-bad-fg); }
+.clina-hero--unsealed .clina-hero-word { color: var(--clina-warn-fg); }
+.clina-hero-summary {
+  color: var(--clina-text);
+  margin-top: var(--clina-space-100);
+}
+
+/* --- Status lozenge (inline, icon + word) --- */
+.clina-lozenge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 5px 8px;
+  border: 1px solid;
+  border-radius: var(--clina-radius);
+  white-space: nowrap;
+}
+.clina-lozenge--verified { background: var(--clina-ok-bg); color: var(--clina-ok-fg); border-color: var(--clina-ok-border); }
+.clina-lozenge--drift { background: var(--clina-bad-bg); color: var(--clina-bad-fg); border-color: var(--clina-bad-border); }
+.clina-lozenge--unsealed { background: var(--clina-warn-bg); color: var(--clina-warn-fg); border-color: var(--clina-warn-border); }
+
+/* --- Controls --- */
+.clina-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--clina-text-subtle);
+  margin-bottom: var(--clina-space-100);
+}
+.clina-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 7px 10px;
+  font-size: 14px;
+  color: var(--clina-text);
+  background: var(--clina-input-bg);
+  border: 2px solid var(--clina-border-input);
+  border-radius: var(--clina-radius);
+}
+.clina-input::placeholder { color: var(--clina-text-subtle); }
+.clina-field { margin-bottom: var(--clina-space-300); }
+
+.clina-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--clina-space-200);
+  min-height: 36px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: var(--clina-radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  background: var(--clina-surface);
+  color: var(--clina-text);
+}
+.clina-btn:hover:not(:disabled) { background: var(--clina-surface-hover); }
+.clina-btn--primary {
+  background: var(--clina-brand);
+  color: var(--clina-on-brand);
+}
+.clina-btn--primary:hover:not(:disabled) { background: var(--clina-brand-hover); }
+.clina-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.clina-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--clina-space-200);
+  margin-top: var(--clina-space-300);
+}
+.clina-btn-small {
+  min-height: 28px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+/* Visible keyboard focus everywhere (never remove without replacement). */
+.clina-root button:focus-visible,
+.clina-root input:focus-visible,
+.clina-root a:focus-visible,
+.clina-root [tabindex]:focus-visible {
+  outline: 2px solid var(--clina-focus);
+  outline-offset: 2px;
+}
+
+/* --- Evidence record: one sealed page, presented as an audit file --- */
+.clina-record {
+  border: 1px solid var(--clina-border);
+  border-radius: var(--clina-radius);
+  margin-bottom: var(--clina-space-400);
+  overflow: hidden;
+}
+.clina-record-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--clina-space-200);
+  padding: var(--clina-space-300) var(--clina-space-400);
+  background: var(--clina-surface);
+  border-bottom: 1px solid var(--clina-border);
+}
+.clina-record-title {
+  font-weight: 600;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.clina-rows { margin: 0; }
+.clina-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--clina-space-400);
+  padding: var(--clina-space-200) var(--clina-space-400);
+  border-bottom: 1px solid var(--clina-border);
+}
+.clina-row:last-child { border-bottom: none; }
+.clina-row dt {
+  color: var(--clina-text-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  flex: none;
+}
+.clina-row dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.clina-mono {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.clina-hash {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--clina-space-200);
+}
+.clina-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--clina-border);
+  border-radius: var(--clina-radius);
+  background: var(--clina-input-bg);
+  color: var(--clina-text-subtle);
+  cursor: pointer;
+  flex: none;
+}
+.clina-copy-btn:hover { color: var(--clina-text); background: var(--clina-surface-hover); }
+
+/* --- Word diff as tracked changes --- */
+.clina-diff {
+  padding: var(--clina-space-300) var(--clina-space-400);
+  border-bottom: 1px solid var(--clina-border);
+}
+.clina-diff-counts { font-weight: 600; margin-bottom: var(--clina-space-200); }
+.clina-diff-line { margin: var(--clina-space-100) 0; }
+.clina-diff-words { overflow-wrap: anywhere; }
+.clina-ins, .clina-del {
+  border-radius: 3px;
+  padding: 0 3px;
+  margin-right: 4px;
+  display: inline-block;
+  text-decoration: none;
+}
+.clina-ins {
+  background: var(--clina-ok-bg);
+  color: var(--clina-ok-fg);
+  box-shadow: inset 0 -2px 0 var(--clina-ok-border);
+}
+.clina-del {
+  background: var(--clina-bad-bg);
+  color: var(--clina-bad-fg);
+  box-shadow: inset 0 -2px 0 var(--clina-bad-border);
+  text-decoration: line-through;
+}
+.clina-diff-label { font-size: 12px; font-weight: 600; margin-right: var(--clina-space-200); }
+.clina-diff-label--add { color: var(--clina-ok-fg); }
+.clina-diff-label--del { color: var(--clina-bad-fg); }
+
+/* --- Audit timeline --- */
+.clina-timeline {
+  margin: 0;
+  padding: var(--clina-space-300) var(--clina-space-400) var(--clina-space-300) var(--clina-space-600);
+  border-bottom: 1px solid var(--clina-border);
+  list-style: none;
+  position: relative;
+}
+.clina-timeline::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: var(--clina-space-300);
+  bottom: var(--clina-space-300);
+  width: 2px;
+  background: var(--clina-border);
+}
+.clina-timeline li { position: relative; padding: var(--clina-space-100) 0; }
+.clina-timeline li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--clina-space-600) + 10px);
+  top: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--clina-surface);
+  border: 2px solid var(--clina-text-subtle);
+}
+.clina-timeline-time { color: var(--clina-text-subtle); font-size: 12px; }
+
+/* --- Alerts / empty / loading --- */
+.clina-alert {
+  border: 1px solid var(--clina-bad-border);
+  background: var(--clina-bad-bg);
+  color: var(--clina-bad-fg);
+  border-radius: var(--clina-radius);
+  padding: var(--clina-space-300) var(--clina-space-400);
+  margin-bottom: var(--clina-space-400);
+  overflow-wrap: anywhere;
+}
+.clina-empty {
+  border: 1px dashed var(--clina-border-input);
+  border-radius: var(--clina-radius);
+  padding: var(--clina-space-400);
+  color: var(--clina-text-subtle);
+  margin-bottom: var(--clina-space-400);
+}
+.clina-loading { color: var(--clina-text-subtle); padding: var(--clina-space-300) 0; }
+.clina-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: var(--clina-space-200);
+  vertical-align: -2px;
+  border: 2px solid var(--clina-border);
+  border-top-color: var(--clina-text-subtle);
+  border-radius: 50%;
+  animation: clina-spin 0.8s linear infinite;
+}
+@keyframes clina-spin { to { transform: rotate(360deg); } }
+
+/* --- Teamwork Graph tree sections --- */
+.clina-section {
+  border-top: 1px solid var(--clina-border);
+  padding: var(--clina-space-300) var(--clina-space-400);
+}
+.clina-section:first-child { border-top: none; }
+.clina-section-title { font-weight: 600; margin-bottom: var(--clina-space-100); }
+.clina-section-status { color: var(--clina-text-subtle); font-weight: 400; font-size: 12px; }
+.clina-none { color: var(--clina-text-subtle); font-style: italic; }
+
+/* --- Matrix (global page) --- */
+.clina-panel-box {
+  border: 1px solid var(--clina-border);
+  border-radius: var(--clina-radius);
+  padding: var(--clina-space-400);
+  margin-bottom: var(--clina-space-600);
+}
+.clina-counts { display: flex; flex-wrap: wrap; gap: var(--clina-space-200); margin-bottom: var(--clina-space-300); }
+.clina-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--clina-border);
+  border-radius: var(--clina-radius);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.clina-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.clina-table th, .clina-table td {
+  text-align: left;
+  padding: var(--clina-space-200) var(--clina-space-300);
+  border-bottom: 1px solid var(--clina-border);
+  vertical-align: top;
+}
+.clina-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--clina-surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--clina-text-subtle);
+  z-index: 1;
+}
+.clina-table tbody tr:hover { background: var(--clina-surface); }
+.clina-filter-row { display: flex; flex-wrap: wrap; gap: var(--clina-space-300); align-items: flex-end; margin-bottom: var(--clina-space-400); }
+.clina-filter-row .clina-field { margin-bottom: 0; flex: 1 1 220px; max-width: 340px; }
+
+/* --- Guided tour steps --- */
+.clina-steps { list-style: none; margin: 0; padding: 0; counter-reset: clina-step; }
+.clina-steps li {
+  display: flex;
+  gap: var(--clina-space-300);
+  padding: var(--clina-space-200) 0;
+  border-bottom: 1px solid var(--clina-border);
+}
+.clina-steps li:last-child { border-bottom: none; }
+.clina-step-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--clina-border-input);
+  color: var(--clina-text-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 1px;
+}
+.clina-step-done .clina-step-num {
+  background: var(--clina-ok-bg);
+  border-color: var(--clina-ok-border);
+  color: var(--clina-ok-fg);
+}
+.clina-step-done .clina-step-text { color: var(--clina-text-subtle); }
+.clina-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Narrow panel (issue context sidebar): rows stack instead of squeezing. */
+@media (max-width: 420px) {
+  .clina-row { flex-direction: column; gap: 2px; }
+  .clina-row dd { text-align: left; }
+  .clina-hero-word { font-size: 18px; }
+}
+
+/* Respect reduced-motion: no spinner rotation, no transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .clina-spinner { animation: none; }
+  .clina-root * { transition: none !important; }
+}
