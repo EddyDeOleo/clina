@@ -5,8 +5,10 @@ every wait is either pre-warmed off-camera or narrated over.
 
 ## Recording card
 
-- Issue: **TD-4** "REQ-ALARM-001 risk: false-alarm fatigue assessment"
-  (To Do, VERIFIED). Page: **4718594**. Baseline v30 = page v30.
+- Issue: **TD-5** "REQ-ALARM-001 occlusion alarm verification -
+  recording" (To Do, VERIFIED, zero comments). Page: **4718594**.
+  Baseline v30 = page v30. TD-5 sealed last, so the trigger labels
+  TD-5 on drift: the matrix shows exactly 1 flagged row.
 - The live edit changes 700 → 800 events (makes page v31). Rovo seal
   then sets baseline v31. Done succeeds at the end.
 
@@ -15,9 +17,14 @@ every wait is either pre-warmed off-camera or narrated over.
 1. Edge maximized at 1920x1080. Zoom 125%: ⋯ menu → Zoom + twice.
    Hide the bookmarks bar (Ctrl+Shift+B). Close unrelated tabs.
 2. Pre-open four tabs:
-   - TD-4 issue: open the Clina panel, scroll the page so the
+   - TD-5 issue: open the Clina panel, scroll the page so the
      "Clina drift status" heading sits near the top, panel at top.
-   - Confluence page 4718594 (view mode, ready for Edit).
+   - Confluence page 4718594 (view mode, ready for Edit). The Edit
+     button is the pencil **Edit** link top-right, next to Share.
+     First editor open shows an "Organize your content with tabs"
+     popup: click **Done** to dismiss it during setup, then
+     **Close** without changes. The publish button is labeled
+     **Update** (blue, top-right), not Publish.
    - Clina traceability matrix: load once so it is warm, scroll so
      the table header + "No drifted issues" area is in view.
    - Rovo chat: open it on the TD-4 tab now, click the **Rovo**
@@ -31,22 +38,25 @@ every wait is either pre-warmed off-camera or narrated over.
 
 ### 0:00–0:20 — Status (start state: TD-4 VERIFIED v30)
 
-TD-4 tab is already framed. Point at the sidebar Clina lozenge
+TD-5 tab is already framed. Point at the sidebar Clina lozenge
 (VERIFIED), then the hero: baseline v30 vs page v30, short hash
 with copy button, sealed-by/at. Say: "Status is visible without
 opening anything; the panel is the evidence record."
 
 ### 0:20–0:50 — Edit one real sentence (Confluence)
 
-Click **Edit**. Double-click the number **700** in this sentence
-and type **800**, then **Publish**:
+Click **Edit** (pencil, top-right). Double-click the number
+**700** in this sentence and type **800** followed by a space
+(the double-click also selects the trailing space), then click
+the blue **Update** button top-right:
 
 > "The occlusion alarm threshold is 700 events within the
 > detection window."
 
-Result: page v31. (Double-click selects the word; typing replaces it.)
+Result: about 3 s later you are back in view mode with an
+"Updated!" toast bottom-left; page is v31. Switch to Jira then.
 
-### 0:50–1:20 — Drift (back on TD-4)
+### 0:50–1:20 — Drift (back on TD-5)
 
 Click **Re-verify now**. Within ~5 s the hero flips to DRIFT
 (v30 vs v31) with the tracked-changes word diff below it.
@@ -66,7 +76,7 @@ Say: "Done stays closed while the evidence is drifted."
 ### 1:35–2:10 — Rovo audit (unavoidable wait ~25 s; narrate)
 
 Chat is pre-opened with Clina Audit Assistant selected.
-Type exactly: `audit drift for TD-4` then Enter.
+Type exactly: `audit drift for TD-5` then Enter.
 First useful text ~5 s, complete answer ~25 s (budget 35 s).
 Narrate over the wait: "The agent cites tool output — hashes,
 versions, authors, timestamps." The status trigger also labels
@@ -75,15 +85,16 @@ TD-4 during this wait, which the matrix beat needs.
 ### 2:10–2:35 — Matrix (pre-warmed tab)
 
 Switch to the matrix tab. Expected: "1 issue(s) flagged" with
-the TD-4 DRIFT row. If it still says 0, click **Apply** once
-(refresh ~1 s). Click **Export CSV** once; do not open the file.
-Say: "The background trigger flagged the issue; the matrix is
-the portfolio view."
+the TD-5 DRIFT row (only TD-5 is labeled; the other seeded
+issues share the baseline but stay unlabeled). If it still
+says 0, click **Apply** once (refresh ~1 s). Click **Export
+CSV** once; do not open the file. Say: "The background trigger
+flagged the issue; the matrix is the portfolio view."
 
 ### 2:35–3:10 — Rovo seal (unavoidable wait ~15 s to the card)
 
 Same chat. Type exactly:
-`seal a baseline for TD-4 with page 4718594` then Enter.
+`seal a baseline for TD-5 with page 4718594` then Enter.
 The "Please review" confirmation card appears (Seal baseline,
 Page ID 4718594, Issue key TD-4). Dwell 3 seconds, click
 **Confirm selected**. Say: "Sealing is a CREATE action:
@@ -91,7 +102,7 @@ Rovo asks before executing."
 
 ### 3:10–3:35 — Done succeeds (close)
 
-TD-4 tab → **Re-verify now** → VERIFIED v31 vs v31.
+TD-5 tab → **Re-verify now** → VERIFIED v31 vs v31.
 Status dropdown → pause 1 s → **Done**. It succeeds now;
 the pill shows Done beside the VERIFIED hero.
 Close (VO): "Every claim is backed by tool output. Never
@@ -107,6 +118,28 @@ external MCP is Preview — but the panel always recomputes live."
   take 4–8 s even warm — that is why the tab is pre-opened).
 - Rovo slow (>60 s): keep narrating; the seal card follows the
   audit answer in the same chat. Never queue a second prompt.
+
+## State reset (after a take, back to the clean start)
+
+1. TD-5 status back to **To Do** (status dropdown).
+2. Confluence: Edit → change **800** back to **700** (type a
+   trailing space too) → **Update**.
+3. Immediately on TD-5: panel → **Re-verify now** → **Re-seal
+   baseline**. Do this within seconds of the edit, before the
+   background trigger fires (~15 s or more): the seal then
+   clears the label with no extra comment. Verify: VERIFIED
+   at the new version, labels only `clina-demo`, matrix 0.
+
+Comment math per take: the live edit posts exactly **1** Clina
+comment on TD-5 (one per drift episode, de-duplicated), and
+the reset edit posts **0** if you re-seal fast, 1 if the
+trigger wins the race. The feed is never in frame during the
+shots, and panel/matrix/labels always reset clean, so the
+setup supports many takes; expect roughly one visible comment
+per take accumulating in TD-5's feed. If that ever bothers
+you, create another recording issue the same way (TD-5 was
+created fresh and sealed via the panel at the then-current
+page version; no page edit was needed to prepare it).
 
 ## Privacy — do not do
 
