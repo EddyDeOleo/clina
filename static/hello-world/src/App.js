@@ -655,7 +655,17 @@ function Matrix() {
   const load = async (projectKey) => {
     setError(null);
     try {
-      const result = await invoke('listDriftedIssues', { projectKey });
+      // Bound the wait: a wedged resolver must reach an honest error
+      // state instead of spinning on "Loading drifted issues…" forever.
+      const result = await Promise.race([
+        invoke('listDriftedIssues', { projectKey }),
+        new Promise((_, reject) =>
+          setTimeout(
+            () => reject(new Error('Loading drifted issues timed out after 15 seconds. Click Apply to try again.')),
+            15000
+          )
+        ),
+      ]);
       setRows(result);
     } catch (err) {
       setError(err && err.message ? err.message : String(err));

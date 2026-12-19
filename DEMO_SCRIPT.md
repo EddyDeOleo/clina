@@ -1,75 +1,119 @@
-# Clina demo video script (under 4:30, English)
+# Clina demo video — shot list (rehearsed Dec 19, prod 4.10.0)
 
-Site: https://one-atlas-fthd.atlassian.net (Jira + Confluence, light mode).
-Recording issue: **TD-3** (To Do, VERIFIED). Page: **4718594**
-"Infusion Pump - Alarm Requirements (REQ-ALARM-001)", baseline v24 = page v24.
-The TD project has the production "Clina drift check" validator on its Done
-transition. Dry-run verified Dec 18; Rovo answers can take 30–60 s: leave
-the chat open and narrate over the wait, and pre-open the chat before
-recording.
+Total budget ~3:35 (hard cap 4:15). One issue, one page, no dead air:
+every wait is either pre-warmed off-camera or narrated over.
 
-## 0:00–0:20 — Problem (voiceover, show the issue)
+## Recording card
 
-"Regulated medical software must prove its requirements did not change
-silently after approval. Clina seals Confluence requirement pages against
-Jira issues and produces traceability evidence for audits."
+- Issue: **TD-4** "REQ-ALARM-001 risk: false-alarm fatigue assessment"
+  (To Do, VERIFIED). Page: **4718594**. Baseline v30 = page v30.
+- The live edit changes 700 → 800 events (makes page v31). Rovo seal
+  then sets baseline v31. Done succeeds at the end.
 
-## 0:20–0:40 — Always-visible status (20s)
+## Setup (off-camera, before recording)
 
-1. Point at the right sidebar: the Clina entry shows a VERIFIED lozenge.
-2. "View app actions" → Clina: hero VERIFIED, baseline v24 vs current v24,
-   sealed hash with copy, sealed-by/at attestation, audit timeline.
+1. Edge maximized at 1920x1080. Zoom 125%: ⋯ menu → Zoom + twice.
+   Hide the bookmarks bar (Ctrl+Shift+B). Close unrelated tabs.
+2. Pre-open four tabs:
+   - TD-4 issue: open the Clina panel, scroll the page so the
+     "Clina drift status" heading sits near the top, panel at top.
+   - Confluence page 4718594 (view mode, ready for Edit).
+   - Clina traceability matrix: load once so it is warm, scroll so
+     the table header + "No drifted issues" area is in view.
+   - Rovo chat: open it on the TD-4 tab now, click the **Rovo**
+     header button, type `Clina` in **Search agents**, click
+     **Clina Audit Assistant**. Never type "@" in the chat box
+     (the people picker shows names/emails).
+3. Park the mouse bottom-left. Never hover the top-right avatar
+   (profile popup shows the email), never click the bell.
 
-## 0:40–1:30 — Cause drift (50s)
+## Shots
 
-1. Switch to the Confluence tab (page 4718594), Edit, change one real
-   sentence (e.g. threshold 700 → 800 events), Publish.
-2. Back in Jira, panel → "Re-verify now": DRIFT, baseline v24 vs current v25,
-   sealed vs current hash, word-diff as tracked changes, changed-by/at.
-3. "One real sentence — not formatting — flips the verdict instantly,
-   because the panel recomputes the hash live."
+### 0:00–0:20 — Status (start state: TD-4 VERIFIED v30)
 
-## 1:30–1:50 — Closure blocking (20s)
+TD-4 tab is already framed. Point at the sidebar Clina lozenge
+(VERIFIED), then the hero: baseline v30 vs page v30, short hash
+with copy button, sealed-by/at. Say: "Status is visible without
+opening anything; the panel is the evidence record."
 
-1. Status dropdown → Done. Rejected: "Clina drift check: linked Confluence
-   content changed since its sealed baseline (page 4718594 (v24 -> v25))."
-2. "Done stays closed while the evidence is drifted."
+### 0:20–0:50 — Edit one real sentence (Confluence)
 
-## 1:50–2:10 — Traceability matrix (20s)
+Click **Edit**. Double-click the number **700** in this sentence
+and type **800**, then **Publish**:
 
-1. Apps → "Clina traceability matrix": TD-3 (and the other TD issues) now
-   flagged DRIFT. Click "Export CSV" (mention it downloads; do not open).
-2. Pointer line: "The matrix is powered by live Teamwork Graph queries;
-   empty branches stay empty."
+> "The occlusion alarm threshold is 700 events within the
+> detection window."
 
-## 2:10–3:00 — Rovo audit (50s)
+Result: page v31. (Double-click selects the word; typing replaces it.)
 
-Pre-open the chat. First make Clina Audit Assistant the active agent:
-type `@Clina` and select it from the suggestions. Then type exactly:
-`audit drift for TD-3`
-Agent answers with baseline v24 vs page v25, hash evidence, and the added
-sentence. While it thinks, narrate: "The agent cites tool output —
-hashes, versions, authors, timestamps."
+### 0:50–1:20 — Drift (back on TD-4)
 
-## 3:00–3:45 — Rovo seal with confirmation (45s)
+Click **Re-verify now**. Within ~5 s the hero flips to DRIFT
+(v30 vs v31) with the tracked-changes word diff below it.
+If the diff sits below the fold, scroll inside the panel a touch.
+Say: "One real sentence — not formatting — flips the verdict
+instantly, because the panel recomputes the hash live."
 
-If the chat header does not show Clina Audit Assistant, type `@Clina`
-and select it first. The general chat cannot run the seal action.
-Then type exactly: `seal a baseline for TD-3 with page 4718594`
-Point at the "Please review" confirmation card → Confirm → sealed.
-"The seal is a CREATE action: Rovo asks before executing."
+### 1:20–1:35 — Blocking (same tab)
 
-## 3:45–4:00 — Done succeeds (15s)
+Click the **To Do** status button (top-right). Pause 1 second
+for the menu to render, then click **Done** (4th row).
+A "Transition failed" toast appears bottom-left with the Clina
+rejection naming page 4718594 (v30 -> v31). Hold still for the
+full 5 seconds — the toast stays about 8 seconds.
+Say: "Done stays closed while the evidence is drifted."
 
-Move TD-3 to Done: succeeds now. Panel shows VERIFIED v25 vs v25.
+### 1:35–2:10 — Rovo audit (unavoidable wait ~25 s; narrate)
 
-## 4:00–4:30 — Close (voiceover, 30s)
+Chat is pre-opened with Clina Audit Assistant selected.
+Type exactly: `audit drift for TD-4` then Enter.
+First useful text ~5 s, complete answer ~25 s (budget 35 s).
+Narrate over the wait: "The agent cites tool output — hashes,
+versions, authors, timestamps." The status trigger also labels
+TD-4 during this wait, which the matrix beat needs.
 
-"Every claim Clina makes is backed by tool output: hashes, versions,
-authors, timestamps. Never 'compliant' — traceability evidence for
-audits. Honest limits: the validator fails open on infrastructure
-errors, background refresh can lag a few minutes, external MCP clients
-are Preview. The panel always recomputes live."
+### 2:10–2:35 — Matrix (pre-warmed tab)
 
-Total: ~4:20. Cut if needed: the CSV click (1:50 shot shrinks to 10s),
-or the close limits sentence — never cut the blocking rejection.
+Switch to the matrix tab. Expected: "1 issue(s) flagged" with
+the TD-4 DRIFT row. If it still says 0, click **Apply** once
+(refresh ~1 s). Click **Export CSV** once; do not open the file.
+Say: "The background trigger flagged the issue; the matrix is
+the portfolio view."
+
+### 2:35–3:10 — Rovo seal (unavoidable wait ~15 s to the card)
+
+Same chat. Type exactly:
+`seal a baseline for TD-4 with page 4718594` then Enter.
+The "Please review" confirmation card appears (Seal baseline,
+Page ID 4718594, Issue key TD-4). Dwell 3 seconds, click
+**Confirm selected**. Say: "Sealing is a CREATE action:
+Rovo asks before executing."
+
+### 3:10–3:35 — Done succeeds (close)
+
+TD-4 tab → **Re-verify now** → VERIFIED v31 vs v31.
+Status dropdown → pause 1 s → **Done**. It succeeds now;
+the pill shows Done beside the VERIFIED hero.
+Close (VO): "Every claim is backed by tool output. Never
+'compliant' — traceability evidence for audits. Honest limits:
+the validator is fail-open, the background refresh can lag,
+external MCP is Preview — but the panel always recomputes live."
+
+## If something misbehaves on camera
+
+- Done menu empty: wait 2 s and click the status button again.
+- Matrix shows 0 flagged after Apply: say the trigger is still
+  refreshing and move on; do not reload repeatedly (fresh loads
+  take 4–8 s even warm — that is why the tab is pre-opened).
+- Rovo slow (>60 s): keep narrating; the seal card follows the
+  audit answer in the same chat. Never queue a second prompt.
+
+## Privacy — do not do
+
+- Never type "@" in Rovo chat (people picker shows emails).
+  Select the agent via header → Search agents instead.
+- Never hover/click the top-right avatar (email popup).
+- Never click the notifications bell (badge count is fine).
+- Never hover reporter/assignee names (hover cards).
+- Keep mouse parked bottom-left between clicks.
+- Record the browser window only, not the full desktop.

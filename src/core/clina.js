@@ -28,10 +28,12 @@ import {
   appendAuditEvent,
   getAuditTrail,
   getBaseline,
+  getCachedStatus,
   getLinkedPageIds,
   setBaseline,
   setCachedStatus,
 } from './store.js';
+import { isSameDriftEpisode } from './driftNotify.js';
 
 export const STATUS_VERIFIED = 'VERIFIED';
 export const STATUS_DRIFT = 'DRIFT';
@@ -69,6 +71,11 @@ export async function sealBaseline(args) {
     text: (snapshot.text || '').slice(0, 20000),
     textTruncated: (snapshot.text || '').length > 20000,
   };
+  // Remember who sealed this page before: the trigger labels only the
+  // baseline's issueKey, so a re-seal by a different issue must also clear
+  // the previous sealer's drift label (otherwise that issue shows the
+  // drift label while its panel correctly computes VERIFIED).
+  const previousBaseline = await getBaseline(pageId).catch(() => null);
   await setBaseline(baseline);
   await addIssueLink(issueKey, pageId);
   await appendAuditEvent(pageId, {
@@ -77,15 +84,22 @@ export async function sealBaseline(args) {
     actor: baseline.sealedBy,
     detail: `Sealed v${snapshot.versionNumber} (${snapshot.hash.slice(0, 12)}…) for ${issueKey}.`,
   });
-  // A fresh seal means "no drift": clear the marker label and property.
-  await removeDriftLabel(requestJira, issueKey);
-  await setDriftProperty(requestJira, issueKey, {
+  // A fresh seal means "no drift": clear the marker label and property on
+  // the sealing issue AND on the previous sealer's issue (see above).
+  const verifiedProperty = {
     status: STATUS_VERIFIED,
     pageId,
     baselineVersion: snapshot.versionNumber,
     currentVersion: snapshot.versionNumber,
     checkedAt: baseline.sealedAt,
-  });
+  };
+  const cleanupKeys = Array.from(
+    new Set([issueKey, previousBaseline && previousBaseline.issueKey].filter(Boolean))
+  );
+  for (const key of cleanupKeys) {
+    await removeDriftLabel(requestJira, key);
+    await setDriftProperty(requestJira, key, verifiedProperty);
+  }
   return baseline;
 }
 
@@ -290,23 +304,17 @@ export async function refreshPageStatus(pageId, clients) {
     changedBy: snapshot.changedBy,
     checkedAt,
   };
+  const previous = await getCachedStatus(pageId).catch(() => null);
   await setCachedStatus(pageId, record);
   if (!drifted) {
     return record;
   }
   // Drift found: mark the issue three ways (label, comment, property) and
-  // log it. Each step is idempotent, so duplicate event deliveries are safe:
-  // the label add skips when present, the property is an upsert. Comments
-  // are the exception (each delivery posts one); the trigger lag note in
-  // the demo script explains why rapid re-edits can post twice.
+  // log it. One page edit can deliver the trigger more than once for the
+  // same content, so the comment and audit event fire only for a NEW drift
+  // episode (isSameDriftEpisode). Label and property ensures are
+  // idempotent and run every time, so the marker cannot go stale.
   await addDriftLabel(requestJira, baseline.issueKey);
-  await addDriftComment(
-    requestJira,
-    baseline.issueKey,
-    `Clina drift check: linked Confluence page ${pageId} changed since its ` +
-      `sealed baseline (v${baseline.versionNumber} -> v${snapshot.versionNumber}). ` +
-      'See the Clina panel for traceability evidence for audits.'
-  );
   await setDriftProperty(requestJira, baseline.issueKey, {
     status: STATUS_DRIFT,
     pageId,
@@ -314,11 +322,20 @@ export async function refreshPageStatus(pageId, clients) {
     currentVersion: snapshot.versionNumber,
     checkedAt,
   });
-  await appendAuditEvent(pageId, {
-    ts: checkedAt,
-    event: 'drift',
-    actor: 'app',
-    detail: `Drift v${baseline.versionNumber} -> v${snapshot.versionNumber} on ${baseline.issueKey}.`,
-  });
+  if (!isSameDriftEpisode(previous, baseline.versionNumber, snapshot.versionNumber)) {
+    await addDriftComment(
+      requestJira,
+      baseline.issueKey,
+      `Clina drift check: linked Confluence page ${pageId} changed since its ` +
+        `sealed baseline (v${baseline.versionNumber} -> v${snapshot.versionNumber}). ` +
+        'See the Clina panel for traceability evidence for audits.'
+    );
+    await appendAuditEvent(pageId, {
+      ts: checkedAt,
+      event: 'drift',
+      actor: 'app',
+      detail: `Drift v${baseline.versionNumber} -> v${snapshot.versionNumber} on ${baseline.issueKey}.`,
+    });
+  }
   return record;
 }
