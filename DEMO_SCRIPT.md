@@ -1,9 +1,12 @@
 # Clina demo video script (under 4:30, English)
 
-Site: https://one-atlas-fthd.atlassian.net (Jira + Confluence).
-Starting state: issue PLAT-33510 is Done and VERIFIED (baseline v7 vs
-current v7). If it shows DRIFT when you record, click "Re-verify now",
-then "Seal baseline" with page 3571713 first (20 seconds).
+Site: https://one-atlas-fthd.atlassian.net (Jira + Confluence, light mode).
+Recording issue: **TD-3** (To Do, VERIFIED). Page: **4718594**
+"Infusion Pump - Alarm Requirements (REQ-ALARM-001)", baseline v6 = page v6.
+The TD project has the production "Clina drift check" validator on its Done
+transition. Dry-run verified Dec 18; Rovo answers can take 30–60 s: leave
+the chat open and narrate over the wait, and pre-open the chat before
+recording.
 
 ## 0:00–0:20 — Problem (voiceover, show the issue)
 
@@ -11,55 +14,58 @@ then "Seal baseline" with page 3571713 first (20 seconds).
 silently after approval. Clina seals Confluence requirement pages against
 Jira issues and produces traceability evidence for audits."
 
-## 0:20–0:50 — Always-visible status (30s)
+## 0:20–0:40 — Always-visible status (20s)
 
-1. Open PLAT-33510.
-2. Point at the right sidebar: the Clina entry shows a green VERIFIED
-   lozenge without opening anything.
-3. Expand it: same live status. Open "View app actions" → Clina: the full
-   panel (status, versions v7 vs v7, author, timestamp).
+1. Point at the right sidebar: the Clina entry shows a VERIFIED lozenge.
+2. "View app actions" → Clina: hero VERIFIED, baseline v6 vs current v6,
+   sealed hash with copy, sealed-by/at attestation, audit timeline.
 
-## 0:50–1:40 — Cause drift (50s)
+## 0:40–1:30 — Cause drift (50s)
 
-1. Open the linked Confluence page 3571713 ("Requisito REQ-1").
-2. Click Edit, change one real sentence (e.g. alter a dosage number),
-   click Publish/Update.
-3. Back in Jira, panel → "Re-verify now": status flips to DRIFT, baseline
-   v7 vs current v8, word-diff summary (+N/−M with sample words).
-4. Scroll the sidebar: the lozenge is now red DRIFT.
+1. Switch to the Confluence tab (page 4718594), Edit, change one real
+   sentence (e.g. threshold 500 → 650 events), Publish.
+2. Back in Jira, panel → "Re-verify now": DRIFT, baseline v6 vs current v7,
+   sealed vs current hash, word-diff as tracked changes, changed-by/at.
+3. "One real sentence — not formatting — flips the verdict instantly,
+   because the panel recomputes the hash live."
 
-## 1:40–2:10 — Closure blocking (30s)
+## 1:30–1:50 — Closure blocking (20s)
 
-1. Status dropdown → move the issue to In Progress, then back to Done.
-2. The transition is rejected: "Clina drift check: linked Confluence
-   content changed since its sealed baseline (page 3571713 (v7 -> v8))."
-3. Panel → "Seal baseline" with page 3571713 → VERIFIED → move to Done:
-   succeeds.
+1. Status dropdown → Done. Rejected: "Clina drift check: linked Confluence
+   content changed since its sealed baseline (page 4718594 (v6 -> v7))."
+2. "Done stays closed while the evidence is drifted."
 
-## 2:10–3:10 — Rovo agent (60s)
+## 1:50–2:10 — Traceability matrix (20s)
 
-1. Click "Ask Rovo", type `@Clina`, pick "Clina Audit Assistant".
-2. Prompt 1: `audit drift for PLAT-33510` → versions, hash, author.
-3. Prompt 2: `which issues are in drift?` → portfolio answer.
-4. Prompt 3: `seal a baseline for PLAT-33510 with page 3571713` →
-   point at the "Please review" confirmation card → Confirm → sealed
-   evidence (version, hash, timestamp).
+1. Apps → "Clina traceability matrix": TD-3 (and the other TD issues) now
+   flagged DRIFT. Click "Export CSV" (mention it downloads; do not open).
+2. Pointer line: "The matrix is powered by live Teamwork Graph queries;
+   empty branches stay empty."
 
-## 3:10–3:50 — Traceability matrix (40s)
+## 2:10–3:00 — Rovo audit (50s)
 
-1. Panel → "Traceability tree": related work plus per-page authors,
-   approvers, creator and linked pages from live Teamwork Graph queries
-   (each section shows ok/empty/error).
-2. Header Apps → "Clina traceability matrix": drifted-issues table,
-   type a project key → Apply, then Export CSV (open the downloaded
-   `clina-drift-matrix.csv`).
+Pre-opened chat. Type exactly: `audit drift for TD-3`
+Agent answers with baseline v6 vs page v7, hash evidence, and the added
+sentence. While it thinks, narrate: "The agent runs 20 steps and cites
+tool output — hashes, versions, authors, timestamps."
 
-## 3:50–4:20 — Close (voiceover, 30s)
+## 3:00–3:45 — Rovo seal with confirmation (45s)
+
+Type exactly: `seal a baseline for TD-3 with page 4718594`
+Point at the "Please review" confirmation card → Confirm → sealed.
+"The seal is a CREATE action: Rovo asks before executing."
+
+## 3:45–4:00 — Done succeeds (15s)
+
+Move TD-3 to Done: succeeds now. Panel shows VERIFIED v7 vs v7.
+
+## 4:00–4:30 — Close (voiceover, 30s)
 
 "Every claim Clina makes is backed by tool output: hashes, versions,
-authors, timestamps. It never calls it compliant — it is traceability
-evidence for audits. Validator fails open on infrastructure errors by
-design; background refresh can lag a few minutes; the panel always
-recomputes live."
+authors, timestamps. Never 'compliant' — traceability evidence for
+audits. Honest limits: the validator fails open on infrastructure
+errors, background refresh can lag a few minutes, external MCP clients
+are Preview. The panel always recomputes live."
 
-Total: ~4:20.
+Total: ~4:20. Cut if needed: the CSV click (1:50 shot shrinks to 10s),
+or the close limits sentence — never cut the blocking rejection.
