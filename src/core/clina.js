@@ -307,6 +307,20 @@ export async function refreshPageStatus(pageId, clients) {
   const previous = await getCachedStatus(pageId).catch(() => null);
   await setCachedStatus(pageId, record);
   if (!drifted) {
+    // Verified: clear stale drift markers on the baseline's issue. Sealing
+    // already clears them, but content can also return to the baseline hash
+    // without a re-seal (edit reverted), and a raced trigger can in principle
+    // re-mark after a seal. Ensuring the markers here (idempotent label
+    // removal + VERIFIED property) keeps label, property and live status in
+    // agreement instead of leaving a stale DRIFT flag behind.
+    await removeDriftLabel(requestJira, baseline.issueKey);
+    await setDriftProperty(requestJira, baseline.issueKey, {
+      status: STATUS_VERIFIED,
+      pageId,
+      baselineVersion: baseline.versionNumber,
+      currentVersion: snapshot.versionNumber,
+      checkedAt,
+    });
     return record;
   }
   // Drift found: mark the issue three ways (label, comment, property) and
