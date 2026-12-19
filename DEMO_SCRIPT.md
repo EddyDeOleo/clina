@@ -2,7 +2,7 @@
 
 Site: https://one-atlas-fthd.atlassian.net (Jira + Confluence, light mode).
 Recording issue: **TD-3** (To Do, VERIFIED). Page: **4718594**
-"Infusion Pump - Alarm Requirements (REQ-ALARM-001)", baseline v22 = page v22.
+"Infusion Pump - Alarm Requirements (REQ-ALARM-001)", baseline v24 = page v24.
 The TD project has the production "Clina drift check" validator on its Done
 transition. Dry-run verified Dec 18; Rovo answers can take 30–60 s: leave
 the chat open and narrate over the wait, and pre-open the chat before
@@ -17,14 +17,14 @@ Jira issues and produces traceability evidence for audits."
 ## 0:20–0:40 — Always-visible status (20s)
 
 1. Point at the right sidebar: the Clina entry shows a VERIFIED lozenge.
-2. "View app actions" → Clina: hero VERIFIED, baseline v22 vs current v22,
+2. "View app actions" → Clina: hero VERIFIED, baseline v24 vs current v24,
    sealed hash with copy, sealed-by/at attestation, audit timeline.
 
 ## 0:40–1:30 — Cause drift (50s)
 
 1. Switch to the Confluence tab (page 4718594), Edit, change one real
    sentence (e.g. threshold 700 → 800 events), Publish.
-2. Back in Jira, panel → "Re-verify now": DRIFT, baseline v22 vs current v23,
+2. Back in Jira, panel → "Re-verify now": DRIFT, baseline v24 vs current v25,
    sealed vs current hash, word-diff as tracked changes, changed-by/at.
 3. "One real sentence — not formatting — flips the verdict instantly,
    because the panel recomputes the hash live."
@@ -32,7 +32,7 @@ Jira issues and produces traceability evidence for audits."
 ## 1:30–1:50 — Closure blocking (20s)
 
 1. Status dropdown → Done. Rejected: "Clina drift check: linked Confluence
-   content changed since its sealed baseline (page 4718594 (v22 -> v23))."
+   content changed since its sealed baseline (page 4718594 (v24 -> v25))."
 2. "Done stays closed while the evidence is drifted."
 
 ## 1:50–2:10 — Traceability matrix (20s)
@@ -47,7 +47,7 @@ Jira issues and produces traceability evidence for audits."
 Pre-open the chat. First make Clina Audit Assistant the active agent:
 type `@Clina` and select it from the suggestions. Then type exactly:
 `audit drift for TD-3`
-Agent answers with baseline v22 vs page v23, hash evidence, and the added
+Agent answers with baseline v24 vs page v25, hash evidence, and the added
 sentence. While it thinks, narrate: "The agent cites tool output —
 hashes, versions, authors, timestamps."
 
@@ -61,7 +61,7 @@ Point at the "Please review" confirmation card → Confirm → sealed.
 
 ## 3:45–4:00 — Done succeeds (15s)
 
-Move TD-3 to Done: succeeds now. Panel shows VERIFIED v23 vs v23.
+Move TD-3 to Done: succeeds now. Panel shows VERIFIED v25 vs v25.
 
 ## 4:00–4:30 — Close (voiceover, 30s)
 
