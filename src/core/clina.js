@@ -22,6 +22,7 @@ import {
   DRIFT_LABEL,
 } from './jira.js';
 import { edgesToNodes, executeTwg, idFromAri, issueAri, pageAri } from './twg.js';
+import { extractLinkedIssues } from './issueLinks.js';
 import {
   addIssueLink,
   appendAuditEvent,
@@ -193,7 +194,7 @@ export async function getTraceabilityMatrix(issueKey, clients) {
   if (!cloudId) {
     throw new Error('Missing cloudId: cannot build Teamwork Graph ARIs.');
   }
-  const issue = await getIssue(requestJira, issueKey, ['summary', 'status']);
+  const issue = await getIssue(requestJira, issueKey, ['summary', 'status', 'issuelinks']);
   const issueId = String(issue.id);
   const pageIds = (await getLinkedPageIds(issueKey)).slice(0, 3);
 
@@ -224,6 +225,15 @@ export async function getTraceabilityMatrix(issueKey, clients) {
     }
   }
 
+  // Explicit Jira issue links (REST issuelinks). Hierarchy traversal does
+  // not return issue links, but seeded demo issues carry a "Relates" link
+  // to their epic when a parent could not be set. Reported separately and
+  // labelled as Jira links in the UI, never as TWG output. Keys already
+  // found via hierarchy are not repeated.
+  const linkedIssues = extractLinkedIssues(issue).filter(
+    (link) => !relatedIssues.some((r) => r.key === link.key)
+  );
+
   // Per-page authors, approvers and related pages.
   const pages = [];
   for (const pageId of pageIds) {
@@ -252,6 +262,8 @@ export async function getTraceabilityMatrix(issueKey, clients) {
     issueId,
     hierarchyStatus: hierarchy.status,
     relatedIssues,
+    linkedIssues,
+    linksStatus: linkedIssues.length > 0 ? 'ok' : 'empty',
     pages,
   };
 }

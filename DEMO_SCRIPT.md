@@ -2,7 +2,7 @@
 
 Site: https://one-atlas-fthd.atlassian.net (Jira + Confluence, light mode).
 Recording issue: **TD-3** (To Do, VERIFIED). Page: **4718594**
-"Infusion Pump - Alarm Requirements (REQ-ALARM-001)", baseline v6 = page v6.
+"Infusion Pump - Alarm Requirements (REQ-ALARM-001)", baseline v22 = page v22.
 The TD project has the production "Clina drift check" validator on its Done
 transition. Dry-run verified Dec 18; Rovo answers can take 30–60 s: leave
 the chat open and narrate over the wait, and pre-open the chat before
@@ -17,14 +17,14 @@ Jira issues and produces traceability evidence for audits."
 ## 0:20–0:40 — Always-visible status (20s)
 
 1. Point at the right sidebar: the Clina entry shows a VERIFIED lozenge.
-2. "View app actions" → Clina: hero VERIFIED, baseline v6 vs current v6,
+2. "View app actions" → Clina: hero VERIFIED, baseline v22 vs current v22,
    sealed hash with copy, sealed-by/at attestation, audit timeline.
 
 ## 0:40–1:30 — Cause drift (50s)
 
 1. Switch to the Confluence tab (page 4718594), Edit, change one real
-   sentence (e.g. threshold 500 → 650 events), Publish.
-2. Back in Jira, panel → "Re-verify now": DRIFT, baseline v6 vs current v7,
+   sentence (e.g. threshold 700 → 800 events), Publish.
+2. Back in Jira, panel → "Re-verify now": DRIFT, baseline v22 vs current v23,
    sealed vs current hash, word-diff as tracked changes, changed-by/at.
 3. "One real sentence — not formatting — flips the verdict instantly,
    because the panel recomputes the hash live."
@@ -32,7 +32,7 @@ Jira issues and produces traceability evidence for audits."
 ## 1:30–1:50 — Closure blocking (20s)
 
 1. Status dropdown → Done. Rejected: "Clina drift check: linked Confluence
-   content changed since its sealed baseline (page 4718594 (v6 -> v7))."
+   content changed since its sealed baseline (page 4718594 (v22 -> v23))."
 2. "Done stays closed while the evidence is drifted."
 
 ## 1:50–2:10 — Traceability matrix (20s)
@@ -44,20 +44,24 @@ Jira issues and produces traceability evidence for audits."
 
 ## 2:10–3:00 — Rovo audit (50s)
 
-Pre-opened chat. Type exactly: `audit drift for TD-3`
-Agent answers with baseline v6 vs page v7, hash evidence, and the added
-sentence. While it thinks, narrate: "The agent runs 20 steps and cites
-tool output — hashes, versions, authors, timestamps."
+Pre-open the chat. First make Clina Audit Assistant the active agent:
+type `@Clina` and select it from the suggestions. Then type exactly:
+`audit drift for TD-3`
+Agent answers with baseline v22 vs page v23, hash evidence, and the added
+sentence. While it thinks, narrate: "The agent cites tool output —
+hashes, versions, authors, timestamps."
 
 ## 3:00–3:45 — Rovo seal with confirmation (45s)
 
-Type exactly: `seal a baseline for TD-3 with page 4718594`
+If the chat header does not show Clina Audit Assistant, type `@Clina`
+and select it first. The general chat cannot run the seal action.
+Then type exactly: `seal a baseline for TD-3 with page 4718594`
 Point at the "Please review" confirmation card → Confirm → sealed.
 "The seal is a CREATE action: Rovo asks before executing."
 
 ## 3:45–4:00 — Done succeeds (15s)
 
-Move TD-3 to Done: succeeds now. Panel shows VERIFIED v7 vs v7.
+Move TD-3 to Done: succeeds now. Panel shows VERIFIED v23 vs v23.
 
 ## 4:00–4:30 — Close (voiceover, 30s)
 

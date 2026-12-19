@@ -465,23 +465,16 @@ function PageRecord({ page }) {
   );
 }
 
-// Read-only rendering of the getTraceabilityMatrix result: related work,
-// then per-page authors/approvers/linked pages with per-section honesty
-// (each section shows its ok/empty/error status; empty stays empty).
+// Read-only rendering of the getTraceabilityMatrix result with
+// per-section honesty (each section shows its ok/empty/error status;
+// empty stays empty). Page authors render first because TWG page queries
+// return data on the demo site, while issue hierarchy is often empty for
+// leaf issues; related work (TWG hierarchy plus explicit Jira links,
+// labelled as such) closes the tree.
 function Tree({ matrix }) {
+  const linkedIssues = Array.isArray(matrix.linkedIssues) ? matrix.linkedIssues : [];
   return (
     <div className="clina-record">
-      <div className="clina-section">
-        <div className="clina-section-title">
-          Related work{' '}
-          <span className="clina-section-status">(Teamwork Graph hierarchy: {matrix.hierarchyStatus})</span>
-        </div>
-        {matrix.relatedIssues.length === 0 ? (
-          <span className="clina-none">none found</span>
-        ) : (
-          <span>{matrix.relatedIssues.map((r) => `${r.key} ${r.summary}`).join('; ')}</span>
-        )}
-      </div>
       {matrix.pages.map((page) => (
         <div key={page.pageId}>
           <div className="clina-section">
@@ -517,6 +510,28 @@ function Tree({ matrix }) {
           </div>
         </div>
       ))}
+      <div className="clina-section">
+        <div className="clina-section-title">
+          Related work{' '}
+          <span className="clina-section-status">(Teamwork Graph hierarchy: {matrix.hierarchyStatus})</span>
+        </div>
+        {matrix.relatedIssues.length === 0 ? (
+          <span className="clina-none">none found</span>
+        ) : (
+          <span>{matrix.relatedIssues.map((r) => `${r.key} ${r.summary}`).join('; ')}</span>
+        )}
+        {linkedIssues.length > 0 && (
+          <div>
+            <strong>Jira links</strong>{' '}
+            <span className="clina-section-status">({matrix.linksStatus || 'ok'})</span>:{' '}
+            <span>
+              {linkedIssues
+                .map((l) => `${l.key} ${l.summary}${l.type ? ` (${l.type})` : ''}`)
+                .join('; ')}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

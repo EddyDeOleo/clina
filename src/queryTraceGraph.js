@@ -42,6 +42,6 @@ export async function run(payload) {
     requestTeamworkGraph,
     cloudId: resolveCloudId(),
   });
-  console.log(`[clina] action query-traceability-graph ${issueKey}: hierarchy ${matrix.hierarchyStatus}.`);
+  console.log(`[clina] action query-traceability-graph ${issueKey}: hierarchy ${matrix.hierarchyStatus}, links ${(matrix.linkedIssues || []).length}.`);
   return { traced: true, ...matrix };
 }

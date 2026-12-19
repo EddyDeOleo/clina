@@ -6,8 +6,9 @@
 // label and set the drift property. The agent-facing return carries the
 // full evidence (hash, versions, author, timestamp) for the answer.
 //
-// Identity: sealedBy comes from context.accountId (the invoking user), never
-// from an input, per the docs warning not to trust inputs for identity.
+// Identity: sealedBy comes from the function context's principal.accountId
+// (the invoking user; verified in the Function Arguments docs), never from
+// an input, per the docs warning not to trust inputs for identity.
 // Rovo surfaces its own confirmation UX for CREATE-verb actions; that
 // behaviour is verified empirically in Rovo Chat, not configured here.
 import api from '@forge/api';
@@ -34,7 +35,13 @@ export async function run(payload, context) {
         'Ask the user for whichever is missing.',
     };
   }
-  const actor = context && context.accountId ? context.accountId : 'app';
+  // Function context identity (Function Arguments docs): the invoking user
+  // is context.principal.accountId. context.accountId does not exist on
+  // action contexts, which previously recorded every agent seal as 'app'.
+  const actor =
+    (context && context.principal && context.principal.accountId) ||
+    (context && context.accountId) ||
+    'app';
   const requestConfluence = (path, options) => api.asUser().requestConfluence(path, options);
   const requestJira = (path, options) => api.asUser().requestJira(path, options);
   const baseline = await sealBaseline({
