@@ -36,7 +36,7 @@ every wait is either pre-warmed off-camera or narrated over.
 
 ## Shots
 
-### 0:00–0:20 — Status (start state: TD-4 VERIFIED v30)
+### 0:00–0:20 — Status (start state: TD-5 VERIFIED v30)
 
 TD-5 tab is already framed. Point at the sidebar Clina lozenge
 (VERIFIED), then the hero: baseline v30 vs page v30, short hash
@@ -67,7 +67,7 @@ instantly, because the panel recomputes the hash live."
 ### 1:20–1:35 — Blocking (same tab)
 
 Click the **To Do** status button (top-right). Pause 1 second
-for the menu to render, then click **Done** (4th row).
+for the menu to render, then click **Done** (5th row).
 A "Transition failed" toast appears bottom-left with the Clina
 rejection naming page 4718594 (v30 -> v31). Hold still for the
 full 5 seconds — the toast stays about 8 seconds.
@@ -80,7 +80,8 @@ Type exactly: `audit drift for TD-5` then Enter.
 First useful text ~5 s, complete answer ~25 s (budget 35 s).
 Narrate over the wait: "The agent cites tool output — hashes,
 versions, authors, timestamps." The status trigger also labels
-TD-4 during this wait, which the matrix beat needs.
+TD-5 during this wait, which the matrix beat needs. One edit,
+one flagged issue: only the baseline-owning issue is labeled.
 
 ### 2:10–2:35 — Matrix (pre-warmed tab)
 
@@ -88,15 +89,16 @@ Switch to the matrix tab. Expected: "1 issue(s) flagged" with
 the TD-5 DRIFT row (only TD-5 is labeled; the other seeded
 issues share the baseline but stay unlabeled). If it still
 says 0, click **Apply** once (refresh ~1 s). Click **Export
-CSV** once; do not open the file. Say: "The background trigger
-flagged the issue; the matrix is the portfolio view."
+CSV** once; do not open the file. Say: "One edit, one flagged
+issue — the background trigger labels the baseline-owning issue;
+the matrix is the portfolio view."
 
 ### 2:35–3:10 — Rovo seal (unavoidable wait ~15 s to the card)
 
 Same chat. Type exactly:
 `seal a baseline for TD-5 with page 4718594` then Enter.
 The "Please review" confirmation card appears (Seal baseline,
-Page ID 4718594, Issue key TD-4). Dwell 3 seconds, click
+Page ID 4718594, Issue key TD-5). Dwell 3 seconds, click
 **Confirm selected**. Say: "Sealing is a CREATE action:
 Rovo asks before executing."
 

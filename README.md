@@ -240,6 +240,15 @@ project key is the prefix of your issue keys (for example `DEMO` in
   project in the scheme.
 - The Confluence trigger can lag (observed up to ~3 minutes); the panel
   always recomputes live, so the demo never depends on the trigger.
+- Baselines are stored **per page, not per issue** (`baseline:<pageId>`
+  in Forge storage). When several issues are sealed against the same
+  page, the last issue to seal owns the baseline: the background trigger
+  labels and comments only that issue, so one page edit flags one issue
+  in the matrix. The panels of the other linked issues still recompute
+  DRIFT live against the shared page baseline, and the validator blocks
+  them the same way. Re-sealing any one linked issue replaces the shared
+  baseline for all of them. This is a known design limitation; per-issue
+  baselines are a possible next step.
 - Preview modules are used (`jira:workflowValidator`, `rovo:mcp`,
   Teamwork Graph): stable and supported, but subject to shorter
   deprecation windows than GA.
