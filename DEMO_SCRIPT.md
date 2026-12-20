@@ -1,4 +1,4 @@
-# Clina demo video — shot list (rehearsed Dec 19, prod 4.10.0)
+# Clina demo video — shot list (rehearsed Dec 19, prod 4.11.0)
 
 Total budget ~3:35 (hard cap 4:15). One issue, one page, no dead air:
 every wait is either pre-warmed off-camera or narrated over.
@@ -7,10 +7,10 @@ every wait is either pre-warmed off-camera or narrated over.
 
 - Issue: **TD-5** "REQ-ALARM-001 occlusion alarm verification -
   recording" (To Do, VERIFIED, zero comments). Page: **4718594**.
-  Baseline v30 = page v30. TD-5 sealed last, so the trigger labels
+  Baseline v34 = page v34. TD-5 sealed last, so the trigger labels
   TD-5 on drift: the matrix shows exactly 1 flagged row.
-- The live edit changes 700 → 800 events (makes page v31). Rovo seal
-  then sets baseline v31. Done succeeds at the end.
+- The live edit changes 700 → 800 events (makes page v35). Rovo seal
+  then sets baseline v35. Done succeeds at the end.
 
 ## Setup (off-camera, before recording)
 
@@ -36,10 +36,10 @@ every wait is either pre-warmed off-camera or narrated over.
 
 ## Shots
 
-### 0:00–0:20 — Status (start state: TD-5 VERIFIED v30)
+### 0:00–0:20 — Status (start state: TD-5 VERIFIED v34)
 
 TD-5 tab is already framed. Point at the sidebar Clina lozenge
-(VERIFIED), then the hero: baseline v30 vs page v30, short hash
+(VERIFIED), then the hero: baseline v34 vs page v34, short hash
 with copy button, sealed-by/at. Say: "Status is visible without
 opening anything; the panel is the evidence record."
 
@@ -54,12 +54,12 @@ the blue **Update** button top-right:
 > detection window."
 
 Result: about 3 s later you are back in view mode with an
-"Updated!" toast bottom-left; page is v31. Switch to Jira then.
+"Updated!" toast bottom-left; page is v35. Switch to Jira then.
 
 ### 0:50–1:20 — Drift (back on TD-5)
 
 Click **Re-verify now**. Within ~5 s the hero flips to DRIFT
-(v30 vs v31) with the tracked-changes word diff below it.
+(v34 vs v35) with the tracked-changes word diff below it.
 If the diff sits below the fold, scroll inside the panel a touch.
 Say: "One real sentence — not formatting — flips the verdict
 instantly, because the panel recomputes the hash live."
@@ -69,7 +69,7 @@ instantly, because the panel recomputes the hash live."
 Click the **To Do** status button (top-right). Pause 1 second
 for the menu to render, then click **Done** (5th row).
 A "Transition failed" toast appears bottom-left with the Clina
-rejection naming page 4718594 (v30 -> v31). Hold still for the
+rejection naming page 4718594 (v34 -> v35). Hold still for the
 full 5 seconds — the toast stays about 8 seconds.
 Say: "Done stays closed while the evidence is drifted."
 
@@ -104,13 +104,13 @@ Rovo asks before executing."
 
 ### 3:10–3:35 — Done succeeds (close)
 
-TD-5 tab → **Re-verify now** → VERIFIED v31 vs v31.
+TD-5 tab → **Re-verify now** → VERIFIED v35 vs v35.
 Status dropdown → pause 1 s → **Done**. It succeeds now;
 the pill shows Done beside the VERIFIED hero.
 Close (VO): "Every claim is backed by tool output. Never
 'compliant' — traceability evidence for audits. Honest limits:
 the validator is fail-open, the background refresh can lag,
-external MCP is Preview — but the panel always recomputes live."
+external MCP and rovo:skill are Preview — but the panel always recomputes live."
 
 ## If something misbehaves on camera
 

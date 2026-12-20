@@ -22,8 +22,9 @@ authors, timestamps).
 
 1. **Seal.** An engineer seals a Confluence page against a Jira issue. Clina
    normalizes the page body (formatting-only edits do not count), takes a
-   SHA-256 hash, and stores `{issueKey, pageId, version, hash, sealedBy,
-   sealedAt, note}` plus the sealed text.
+   SHA-256 hash, and stores `{issueKey, pageId, versionNumber, hash,
+   sealedBy, sealedAt, note}` plus the sealed text (capped at 20,000
+   characters; `textTruncated` records when the cap applied).
 2. **Verify (instant).** Opening the Jira panel recomputes the hash of the
    page's current version and compares it with the seal: `VERIFIED`, `DRIFT`
    (with a word-diff summary), or `UNSEALED`.
@@ -91,6 +92,7 @@ LLM calls anywhere.
 | Teamwork Graph (curated queries, `api.asUser().requestTeamworkGraph`) | see below | Teamwork Graph |
 | `jira:issuePanel`, `jira:issueContext` (+ dynamic lozenge), `jira:globalPage` | `clina-hello-world-panel`, `clina-issue-context`, `clina-global-page` | - |
 | `trigger` (`avi:confluence:updated:page`), `jira:workflowValidator` | `confluence-page-drift-trigger`, `clina-closure-validator` ("Clina drift check") | - |
+| `scheduledTrigger` (daily) | `privacy-report-trigger` (Personal Data Reporting job) | - |
 
 ### Teamwork Graph queries used
 
@@ -144,7 +146,8 @@ still work exactly as described below; only the agent chat is absent.
    Jira and Confluence (the app needs both products; one install per
    product from the same link).
 2. Review the scope consent screen (Jira read/write, Confluence read and
-   page create for the demo seeder, app storage, Teamwork Graph reads)
+   page create for the demo seeder, app storage, Teamwork Graph reads,
+   personal-data reporting — 10 scopes in total)
    and accept. You must be a site admin to install an app. The site must
    run **both** Jira and Confluence: the app is registered for both
    products, so the install link only works on sites that have both.
@@ -215,7 +218,9 @@ project key is the prefix of your issue keys (for example `DEMO` in
 ## Develop
 
 - `npm install` (root and `static/hello-world`), `npm test` (unit tests
-  for the drift engine and the TWG client).
+  for the drift engine, the TWG client, seal/refresh cleanup, drift-notify
+  dedupe, the validator verdict message, the privacy job and the demo
+  seeder).
 - `forge lint` after every manifest change; `forge deploy -e development`
   often; install with `forge install --site <url> --product <jira|
   confluence> --environment development`.
@@ -250,7 +255,7 @@ project key is the prefix of your issue keys (for example `DEMO` in
   baseline for all of them. This is a known design limitation; per-issue
   baselines are a possible next step.
 - Preview modules are used (`jira:workflowValidator`, `rovo:mcp`,
-  Teamwork Graph): stable and supported, but subject to shorter
+  `rovo:skill`, Teamwork Graph): stable and supported, but subject to shorter
   deprecation windows than GA.
 - Teamwork Graph runs as the user only (`asUser`); background contexts
   (trigger, validator, lozenge) never call it.
