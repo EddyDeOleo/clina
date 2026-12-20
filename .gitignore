@@ -88,3 +88,9 @@ coverage/
 # Editor swap files
 *.swp
 *~
+
+# Voice-over recordings and assembled video media (offline editing, never commit)
+src/assets/
+*.m4a
+*.wav
+*.srt

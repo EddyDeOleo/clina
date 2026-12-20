@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/clina-banner.png" alt="Clina - catch silent requirement changes before the audit does" width="800">
+</p>
+
 # Clina — traceability evidence for audits
 
 Clina is a Forge app for regulated medical-software teams (IEC 62304 /
